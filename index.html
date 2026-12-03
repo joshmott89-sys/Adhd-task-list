@@ -410,7 +410,7 @@
                 Set up voice
               </button>
               <button id="voice-backup-btn" type="button" class="manga-panel-sm manga-btn min-h-[44px] px-2 rounded-xl bg-parchment dark:bg-slate-700 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">
-                Add a backup
+                Add spare key
               </button>
               <button id="voice-remove-btn" type="button" class="hidden manga-panel-sm manga-btn min-h-[44px] px-2 rounded-xl bg-parchment dark:bg-slate-700 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">
                 Turn voice off
@@ -2410,13 +2410,13 @@ For each task:
       },
       groq: {
         storage: GROQ_KEY_STORAGE,
-        title: 'Add a backup',
-        intro: 'A backup keeps voice working if Google is busy or its free limit runs out. It uses a second free key, from a company called Groq. No card needed.',
+        title: 'Add a spare key',
+        intro: 'A spare key keeps voice working if Google is busy or its free limit runs out. It’s a second free key, from a company called Groq. No card needed.',
         openLabel: 'Open Groq',
         url: 'https://console.groq.com/keys',
         step1: 'Tap the button and sign in. A Google account works here too.',
         step2: 'On the Groq page, tap “Create API Key”, give it any name, then tap “Copy”.',
-        privacy: 'With a backup, some voice notes, brain-dumps and your About-me note are sent to Groq instead of Google. Groq’s terms say it does not train its AI on them. Your task list stays on this phone.',
+        privacy: 'With a spare key, some voice notes, brain-dumps and your About-me note are sent to Groq instead of Google. Groq’s terms say it does not train its AI on them. Your task list stays on this phone.',
         async test(key) {
           const r = await fetchWithTimeout('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${key}` } }, 12000);
           return r.ok ? 'ok' : (r.status === 429 || r.status >= 500 ? 'unknown' : 'bad');
@@ -2489,11 +2489,11 @@ For each task:
       }
       input.value = '';
       document.getElementById('voice-setup-steps').classList.add('hidden');
-      document.getElementById('voice-setup-done-title').textContent = setupProvider === 'gemini' ? 'Voice is ready' : 'Backup is ready';
+      document.getElementById('voice-setup-done-title').textContent = setupProvider === 'gemini' ? 'Voice is ready' : 'Spare key is ready';
       document.getElementById('voice-setup-done-text').textContent = verdict === 'ok'
         ? (setupProvider === 'gemini'
             ? 'Tap Voice Dump, say what is on your mind, then tap Done & Triage. Your tasks appear sorted.'
-            : 'If Google cannot sort a voice note, the backup takes over on its own.')
+            : 'If Google cannot sort a voice note, the spare key takes over on its own.')
         : 'Saved. The key could not be checked right now, so it will be tested on your next voice note.';
       document.getElementById('voice-setup-done').classList.remove('hidden');
       document.getElementById('voice-setup-done-btn').focus();
@@ -2519,11 +2519,11 @@ For each task:
       const hasMain = Boolean(getGeminiKey());
       const hasBackup = Boolean(getGroqKey());
       document.getElementById('voice-status-line').textContent = hasMain
-        ? (hasBackup ? 'Voice is ready, with a backup.' : 'Voice is ready.')
-        : (hasBackup ? 'Voice runs on the backup only.' : 'Voice is not set up yet.');
+        ? (hasBackup ? 'Voice is ready, with a spare key.' : 'Voice is ready.')
+        : (hasBackup ? 'Voice runs on the spare key only.' : 'Voice is not set up yet.');
       document.getElementById('voice-setup-open-settings-btn').textContent = hasMain ? 'Change key' : 'Set up voice';
       document.getElementById('voice-remove-btn').classList.toggle('hidden', !hasMain);
-      document.getElementById('voice-backup-btn').textContent = hasBackup ? 'Remove backup' : 'Add a backup';
+      document.getElementById('voice-backup-btn').textContent = hasBackup ? 'Remove spare key' : 'Add spare key';
     }
 
     function fallbackDeterministicParser(text) {
