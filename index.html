@@ -918,6 +918,10 @@
         </button>
       </div>
       <p id="voice-setup-intro" class="mt-4 text-base text-charcoalInk dark:text-slate-200 leading-relaxed"></p>
+      <div class="mt-4 flex gap-3 rounded-2xl border-[2.5px] border-charcoalInk dark:border-parchment bg-[#FFFDF9] dark:bg-slate-800 p-4">
+        <svg class="w-5 h-5 mt-0.5 shrink-0 text-charcoalInk dark:text-parchment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+        <p id="voice-setup-privacy" class="text-sm text-charcoalInk dark:text-slate-200 leading-relaxed"></p>
+      </div>
 
       <ol id="voice-setup-steps" class="mt-7 space-y-7">
         <li class="flex gap-3.5">
@@ -964,7 +968,6 @@
         </button>
       </div>
 
-      <p id="voice-setup-privacy" class="mt-8 pt-5 border-t-2 border-charcoalInk/20 dark:border-parchment/20 text-sm text-stone-700 dark:text-slate-300 leading-relaxed"></p>
     </div>
   </div>
 
@@ -2351,7 +2354,7 @@ For each task:
         url: 'https://aistudio.google.com/apikey',
         step1: 'Tap the button and sign in with any Google account.',
         step2: 'On the Google page, tap “Create API key”, then tap “Copy”.',
-        privacy: 'Your voice notes are sent to Google to be sorted. On the free plan Google may use them to improve its products, so stick to first names for students.',
+        privacy: 'To sort them, your voice notes, typed brain-dumps and About-me note are sent to Google. On the free plan Google may use them to improve its products. Your task list stays on this phone.',
         async test(key) {
           const r = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}`, { headers: { 'x-goog-api-key': key } }, 12000);
           return r.ok ? 'ok' : (r.status === 429 || r.status >= 500 ? 'unknown' : 'bad');
@@ -2365,7 +2368,7 @@ For each task:
         url: 'https://console.groq.com/keys',
         step1: 'Tap the button and sign in. A Google account works here too.',
         step2: 'On the Groq page, tap “Create API Key”, give it any name, then tap “Copy”.',
-        privacy: 'With a backup, some voice notes are sent to Groq instead of Google. Groq’s terms say it does not train its models on what you send.',
+        privacy: 'With a backup, some voice notes, brain-dumps and your About-me note are sent to Groq instead of Google. Groq’s terms say it does not train its AI on them. Your task list stays on this phone.',
         async test(key) {
           const r = await fetchWithTimeout('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${key}` } }, 12000);
           return r.ok ? 'ok' : (r.status === 429 || r.status >= 500 ? 'unknown' : 'bad');
