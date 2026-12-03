@@ -433,6 +433,22 @@
             <p id="user-context-saved" class="hidden text-xs font-bold text-stone-600 dark:text-slate-300 mt-1" aria-live="polite">Saved.</p>
           </div>
 
+          <!-- Backup: a copy of the tasks saved to the phone (never online) -->
+          <div class="pb-3 mb-3 border-b-2 border-stone-200 dark:border-slate-700">
+            <p class="font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Backup</p>
+            <p id="backup-status-line" class="text-sm font-bold text-charcoalInk dark:text-parchment mt-1 mb-2" aria-live="polite">No backup yet.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="backup-save-btn" type="button" class="manga-panel-sm manga-btn min-h-[44px] px-2 rounded-xl bg-saffronGold font-display text-xs font-bold uppercase tracking-wider text-charcoalInk">
+                Save backup
+              </button>
+              <button id="backup-restore-btn" type="button" class="manga-panel-sm manga-btn min-h-[44px] px-2 rounded-xl bg-parchment dark:bg-slate-700 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">
+                Restore
+              </button>
+            </div>
+            <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
+            <p class="text-xs text-stone-600 dark:text-slate-300 leading-relaxed mt-2">Saves to your phone, not online. Each backup replaces the last one.</p>
+          </div>
+
           <!-- Install: always available here, even when the browser will not offer it by itself -->
           <div id="install-section" class="pb-3 mb-3 border-b-2 border-stone-200 dark:border-slate-700">
             <p class="font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Home screen</p>
@@ -968,6 +984,38 @@
         </button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MONTHLY BACKUP PROMPT + RESTORE CONFIRM
+       ======================================================================== -->
+  <div id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title"
+       class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-3xl bg-parchment dark:bg-slate-900 manga-panel p-6">
+      <h2 id="backup-modal-title" tabindex="-1" class="font-display text-3xl font-bold uppercase leading-none text-charcoalInk dark:text-parchment focus:outline-none">Let&rsquo;s save a backup</h2>
+      <p id="backup-modal-text" class="mt-3 text-base text-charcoalInk dark:text-slate-200 leading-relaxed">End of the month. One tap saves a copy of your tasks to your phone, then on with your day.</p>
+      <p id="backup-modal-hint" class="mt-2 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">If your phone asks, pick &ldquo;Save to Files&rdquo;.</p>
+      <button id="backup-modal-yes" type="button" class="mt-5 w-full manga-btn min-h-[56px] rounded-2xl bg-saffronGold border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-charcoalInk" style="box-shadow: 3px 3px 0 var(--shadow-ink);">
+        Yes, save it
+      </button>
+      <button id="backup-modal-later" type="button" class="mt-3 w-full min-h-[44px] rounded-2xl font-display text-sm font-bold uppercase tracking-wider text-stone-600 dark:text-slate-300">
+        Later
+      </button>
+    </div>
+  </div>
+
+  <div id="restore-modal" role="dialog" aria-modal="true" aria-labelledby="restore-modal-title"
+       class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-3xl bg-parchment dark:bg-slate-900 manga-panel p-6">
+      <h2 id="restore-modal-title" tabindex="-1" class="font-display text-3xl font-bold uppercase leading-none text-charcoalInk dark:text-parchment focus:outline-none">Restore backup?</h2>
+      <p id="restore-modal-text" class="mt-3 text-base text-charcoalInk dark:text-slate-200 leading-relaxed"></p>
+      <button id="restore-modal-yes" type="button" class="mt-5 w-full manga-btn min-h-[56px] rounded-2xl bg-crimsonFlag border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-white" style="box-shadow: 3px 3px 0 var(--shadow-ink);">
+        Restore
+      </button>
+      <button id="restore-modal-cancel" type="button" class="mt-3 w-full min-h-[44px] rounded-2xl font-display text-sm font-bold uppercase tracking-wider text-stone-600 dark:text-slate-300">
+        Cancel
+      </button>
     </div>
   </div>
 
@@ -2808,9 +2856,149 @@ For each task:
     }
 
     // --- Event Wiring ---
+    // =====================================================================
+    // BACKUP: a JSON copy saved to the phone (share sheet or download). Never online.
+    // One fixed file name, so each backup replaces the last. API keys are left out.
+    // Monthly prompt: last 3 days of a month (or 35+ days since the last backup),
+    // at most once a day, and only when there is something worth saving.
+    // =====================================================================
+    const BACKUP_META_STORAGE = 'focusfive_backup_meta';
+    const BACKUP_FILE_NAME = 'FocusFive-backup.json';
+    let pendingRestore = null;
+
+    function getBackupMeta() {
+      try { return JSON.parse(localStorage.getItem(BACKUP_META_STORAGE) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function setBackupMeta(patch) {
+      try { localStorage.setItem(BACKUP_META_STORAGE, JSON.stringify({ ...getBackupMeta(), ...patch })); } catch (e) {}
+    }
+    function dayKey(t) { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+    function monthKey(t) { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}`; }
+    function shortDate(t) {
+      try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
+    }
+
+    function askToKeepStorage() {
+      // Asks the browser not to clear this app's data when the phone is low on space. Silent.
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function hasDataWorthSaving() {
+      return (appState.tasks && appState.tasks.length > 0) || (appState.completedWins && appState.completedWins.length > 0);
+    }
+
+    function isBackupDue(now = Date.now()) {
+      if (!hasDataWorthSaving()) return false;
+      const meta = getBackupMeta();
+      if (meta.laterDay === dayKey(now)) return false;
+      const d = new Date(now);
+      const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      const endOfMonth = d.getDate() >= lastDay - 2;
+      const last = meta.lastBackupAt || 0;
+      if (endOfMonth && (!last || monthKey(last) !== monthKey(now))) return true;
+      return !!last && now - last > 35 * DAY_MS;
+    }
+
+    function refreshBackupStatus() {
+      const el = document.getElementById('backup-status-line');
+      if (!el) return;
+      const last = getBackupMeta().lastBackupAt;
+      el.textContent = last ? `Last backup: ${shortDate(last)}` : 'No backup yet.';
+    }
+
+    function buildBackupFile() {
+      const state = { ...appState, simDayOffset: 0 };
+      const data = { app: 'FocusFive', version: 1, saved_at: Date.now(), state, about: getUserContext() };
+      return new File([JSON.stringify(data)], BACKUP_FILE_NAME, { type: 'application/json' });
+    }
+
+    // Returns true once the file has been handed to the phone; false if the person cancelled.
+    async function saveBackup() {
+      const file = buildBackupFile();
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'FocusFive backup' });
+        } else {
+          const url = URL.createObjectURL(file);
+          const a = document.createElement('a');
+          a.href = url; a.download = BACKUP_FILE_NAME;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+      } catch (err) {
+        return false;
+      }
+      setBackupMeta({ lastBackupAt: Date.now(), laterDay: null });
+      refreshBackupStatus();
+      return true;
+    }
+
+    function showModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden'); m.classList.add('flex');
+      const t = m.querySelector('h2'); if (t) t.focus();
+    }
+    function hideModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function anotherScreenIsOpen() {
+      return ['voice-setup-sheet', 'wins-modal', 'restore-modal'].some(id => {
+        const el = document.getElementById(id); return el && !el.classList.contains('hidden');
+      }) || isListening || recState.active;
+    }
+
+    function maybeShowBackupPrompt() {
+      if (!isBackupDue() || anotherScreenIsOpen()) return;
+      document.getElementById('backup-modal-title').textContent = 'Let’s save a backup';
+      document.getElementById('backup-modal-yes').disabled = false;
+      showModal('backup-modal');
+    }
+
+    function readBackupFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || data.app !== 'FocusFive' || !data.state || !Array.isArray(data.state.tasks)) throw new Error('bad');
+          pendingRestore = data;
+          const n = data.state.tasks.length;
+          document.getElementById('restore-modal-text').textContent =
+            `This backup is from ${shortDate(data.saved_at)} and has ${n} task${n === 1 ? '' : 's'}. It replaces what is on this phone now.`;
+          showModal('restore-modal');
+        } catch (e) {
+          const el = document.getElementById('backup-status-line');
+          if (el) el.textContent = 'That file is not a FocusFive backup.';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function applyRestore() {
+      const data = pendingRestore; pendingRestore = null;
+      if (!data) return;
+      appState = { ...createEmptyState(), ...data.state, simDayOffset: 0 };
+      saveState();
+      if (typeof data.about === 'string') {
+        try { localStorage.setItem(CONTEXT_STORAGE, data.about); } catch (e) {}
+        const ci = document.getElementById('user-context-input'); if (ci) ci.value = data.about;
+      }
+      applyTheme();
+      renderApp();
+      const el = document.getElementById('backup-status-line');
+      if (el) el.textContent = 'Restored. Your tasks are back.';
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
       renderApp();
+      askToKeepStorage();
+      refreshBackupStatus();
 
       // Check PWA shortcut query params (?action=voice or ?mode=power)
       const params = new URLSearchParams(window.location.search);
@@ -3066,6 +3254,34 @@ For each task:
         }
         banner.classList.add('hidden');
       });
+
+      // Backup
+      document.getElementById('backup-save-btn').addEventListener('click', () => { saveBackup(); });
+      document.getElementById('backup-restore-btn').addEventListener('click', () => {
+        const input = document.getElementById('backup-file-input');
+        input.value = ''; input.click();
+      });
+      document.getElementById('backup-file-input').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0]; if (f) readBackupFile(f);
+      });
+      document.getElementById('backup-modal-yes').addEventListener('click', async () => {
+        const btn = document.getElementById('backup-modal-yes');
+        btn.disabled = true;
+        const ok = await saveBackup();
+        btn.disabled = false;
+        if (ok) {
+          document.getElementById('backup-modal-title').textContent = 'Saved. Have a good day!';
+          setTimeout(() => hideModal('backup-modal'), 1200);
+        }
+      });
+      document.getElementById('backup-modal-later').addEventListener('click', () => {
+        setBackupMeta({ laterDay: dayKey(Date.now()) });
+        hideModal('backup-modal');
+      });
+      document.getElementById('restore-modal-yes').addEventListener('click', () => { hideModal('restore-modal'); applyRestore(); });
+      document.getElementById('restore-modal-cancel').addEventListener('click', () => { pendingRestore = null; hideModal('restore-modal'); });
+      if (!params.get('action')) setTimeout(maybeShowBackupPrompt, 1500);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(maybeShowBackupPrompt, 800); });
 
       // Weekly Arc Modal
       document.getElementById('open-wins-btn').addEventListener('click', openWeeklyWinsModal);
