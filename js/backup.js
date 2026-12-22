@@ -47,6 +47,12 @@ function isBackupDue(now = Date.now()) {
   return !!last && now - last > 35 * DAY_MS;
 }
 
+// True on a day that has a backup question, or had one. One question a day is plenty.
+export function backupComesFirst(now = Date.now()) {
+  const { laterDay, lastBackupAt } = getBackupMeta();
+  return isBackupDue(now) || laterDay === dayKey(now) || Boolean(lastBackupAt && dayKey(lastBackupAt) === dayKey(now));
+}
+
 function refreshBackupStatus() {
   const el = $('backup-status-line');
   if (!el) return;
@@ -99,7 +105,7 @@ async function saveBackup() {
 }
 
 function anotherScreenIsOpen() {
-  return ['voice-setup-sheet', 'wins-modal', 'restore-modal'].some(id => {
+  return ['voice-setup-sheet', 'wins-modal', 'restore-modal', 'survey-invite'].some(id => {
     const el = $(id); return el && !el.classList.contains('hidden');
   }) || sheetIsOpen() || isCapturing();
 }

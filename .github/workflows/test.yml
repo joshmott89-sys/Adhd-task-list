@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [lost-tasks, everyday, update, backup, screens]
+        part: [lost-tasks, everyday, survey, update, backup, screens]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 } # the update test runs the older version from history
@@ -29,9 +29,6 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npx playwright test ${{ matrix.part }}
-      - name: Print pictures
-        if: matrix.part == 'backup'
-        run: for f in shots/*.jpg; do echo "SHOT $f"; base64 -w 4000 "$f"; echo "SHOTEND"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

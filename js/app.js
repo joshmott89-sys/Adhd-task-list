@@ -4,6 +4,7 @@
 //   ranking.js   which five, what order    ai.js           free AI services
 //   dates.js     reading and showing dates parser.js       splitting words with no AI
 //   list.js      cards, all tasks, editing quick.js        quick jobs and timers
+//   survey.js    a few questions, now and then; the words are in survey-questions.js
 import { state, commit, load, reload, whenSaveFails, getText, setText, STORAGE_KEY } from './store.js';
 import { $, onRender, render, showNotice, runUndo, closeSheet } from './ui.js';
 import { renderTopFive, renderAll, openAll, dismissHeadsUp, setUpEditing } from './list.js';
@@ -14,6 +15,7 @@ import { ABOUT_KEY } from './ai.js';
 import { setUpCapture, startVoice, finishWaiting, sortNotes, refreshNotesStrip } from './capture.js';
 import { setUpVoiceSettings } from './setup.js';
 import { setUpBackup, maybeShowBackupPrompt, askToKeepStorage } from './backup.js';
+import { setUpSurvey, inviteWhenQuiet } from './survey.js';
 import { setUpInstall } from './install-settings.js';
 import { setUpUpdates } from './updates.js';
 import './install-button.js';
@@ -77,6 +79,7 @@ setUpSettings();
 setUpVoiceSettings();
 setUpBackup();
 setUpInstall();
+setUpSurvey();
 $('undo-action-btn').addEventListener('click', runUndo);
 $('open-all-btn').addEventListener('click', openAll);
 $('all-close-btn').addEventListener('click', closeSheet);
@@ -93,12 +96,13 @@ if (how === 'recovered') showNotice('Your saved list was damaged, so the last go
 if (how === 'damaged') showNotice('Your saved list could not be read. It has been set aside, not deleted. You can restore a backup in Settings.');
 
 if (wants.get('action') === 'voice') startVoice();
-else setTimeout(maybeShowBackupPrompt, 1500);
+else { setTimeout(maybeShowBackupPrompt, 1500); inviteWhenQuiet(); }
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   comeBack();
   setTimeout(maybeShowBackupPrompt, 800);
+  inviteWhenQuiet();
 });
 window.addEventListener('storage', e => { if (e.key === STORAGE_KEY || e.key === null) { reload(); render(); } });
 window.addEventListener('online', () => sortNotes());

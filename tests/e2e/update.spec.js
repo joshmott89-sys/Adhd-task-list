@@ -24,6 +24,9 @@ test('an update keeps the list, wins, settings, AI key and waiting voice notes, 
   }, DAY);
   await putNotes(page, [{ id: 7, body: 'an old waiting note' }]);
   const before = await saved(page);
+  const exactly = await page.evaluate(key => localStorage.getItem(key), KEY);
+  const problems = [];
+  page.on('pageerror', e => problems.push(String(e)));
   expect([before.tasks.length, before.completedWins.length, before.darkMode]).toEqual([6, 1, true]);
   await page.evaluate(() => localStorage.setItem('focusfive_gemini_key', 'k'.repeat(39)));
   await page.route(/googleapis\.com\/v1beta/, r => r.abort());
@@ -34,6 +37,10 @@ test('an update keeps the list, wins, settings, AI key and waiting voice notes, 
   const after = await saved(page);
   expect(after.tasks).toEqual(before.tasks);
   expect(after.completedWins).toEqual(before.completedWins);
+  // The old list is also kept untouched, since this phone has no backup.
+  expect(await page.evaluate(key => localStorage.getItem(`${key}_before_update`), KEY)).toBe(exactly);
+  await expect(page.locator('#survey-open-btn')).toHaveText('Answer them'); // the survey is part of this version
+  expect(problems).toEqual([]);
   expect(after.darkMode).toBe(true);
   expect(await page.evaluate(() => [localStorage.focusfive_gemini_key, localStorage.focusfive_context].join('|'))).toBe('k'.repeat(39) + '|Period 1 starts 8:50');
   expect(await noteIds(page)).toEqual([7]);
@@ -68,6 +75,26 @@ test('the small backup fix arrives on reopening and leaves the list exactly as i
   expect(await page.evaluate(() => saveBackup.toString().includes('isIosDevice'))).toBe(true);
   expect(await everything(page)).toBe(before);
   await expect(page.locator('#top-five-list li')).toHaveCount(2);
+});
+
+test('taking the update back brings the old app back by itself, with the list', async ({ context, request }) => {
+  let page = await context.newPage();
+  await page.goto('/');
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ tasks: [{ id: 'a', title: 'Ring the school', created_at: Date.now() }], completedWins: [] })), KEY);
+  await useVersion(request, OLD_VERSION);
+  let openings = 0, isOld = false;
+  while (!isOld && openings < 4) {
+    await page.close();
+    page = await context.newPage();
+    await page.goto('/');
+    openings++;
+    await page.waitForTimeout(1500);
+    isOld = await page.evaluate(() => typeof saveBackup === 'function');
+  }
+  console.log(`openings until the old app was back: ${openings}`);
+  expect(isOld).toBe(true);
+  await expect(page.locator('#top-five-list li')).toContainText('Ring the school');
 });
 
 test('a later version is picked up by itself the next time the app opens', async ({ page, request }) => {

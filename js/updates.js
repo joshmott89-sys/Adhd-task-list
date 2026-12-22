@@ -4,7 +4,7 @@ import { $, sheetIsOpen } from './ui.js';
 
 let ready = false;
 // Screens someone may be half-way through, including choosing a backup file from Settings.
-const SCREENS = ['voice-setup-sheet', 'gear-popover', 'wins-modal', 'backup-modal', 'restore-modal'];
+const SCREENS = ['voice-setup-sheet', 'gear-popover', 'wins-modal', 'backup-modal', 'restore-modal', 'survey-invite'];
 const midway = () => isBusy() || sheetIsOpen() || SCREENS.some(id => !$(id).classList.contains('hidden'));
 
 export function setUpUpdates() {
