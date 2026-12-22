@@ -8,7 +8,7 @@ const FILES = [
   './', 'styles.css', 'manifest.json',
   'js/app.js', 'js/ai.js', 'js/backup.js', 'js/capture.js', 'js/dates.js', 'js/install-button.js',
   'js/install-settings.js', 'js/list.js', 'js/parser.js', 'js/quick.js', 'js/ranking.js', 'js/setup.js',
-  'js/sound.js', 'js/store.js', 'js/tasks.js', 'js/timers.js', 'js/ui.js', 'js/updates.js',
+  'js/sound.js', 'js/store.js', 'js/survey.js', 'js/survey-answers.js', 'js/survey-questions.js', 'js/tasks.js', 'js/timers.js', 'js/ui.js', 'js/updates.js',
   'js/voice-notes.js', 'js/wins.js',
   'fonts/oswald-latin-600-normal.woff2', 'fonts/oswald-latin-700-normal.woff2',
   'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2',

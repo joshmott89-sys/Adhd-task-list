@@ -7,6 +7,7 @@ Everything is stored on the phone. Nothing is sent anywhere except the words and
 | Where | What |
 |---|---|
 | `index.html`, `js/`, `styles.css`, `fonts/` | The app. `js/app.js` lists what each file does. |
+| `js/survey-questions.js` | The words of the short survey. A new `id` asks again. Answers stay on the phone unless the person sends them. |
 | `sw.js` | Keeps a copy on the phone so it opens offline, and picks up new versions by itself. A new file in the app must be added to its list. |
 | `src/styles.css`, `tailwind.config.js` | Source of `styles.css`. Run `npm run build:css` after changing styles or classes. |
 | `tests/` | `npm test` checks the logic. `npm run test:browser` runs the app at Pixel size. Both run on every push. |

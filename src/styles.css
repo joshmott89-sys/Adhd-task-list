@@ -272,3 +272,35 @@ html.dark .field { color: #F7F2E7; background-color: #1E293B; color-scheme: dark
 .tick-btn.is-ticked svg { opacity: 1; }
 #toggle-hop-btn.is-on { background-color: #EAB308; color: #1C1917; }
 #toggle-hop-btn.is-on svg { color: #1C1917; }
+
+/* Survey: answers look like task cards and tick the same way */
+#survey-ask { text-wrap: balance; }
+.survey-track { width: 100%; max-width: 10rem; height: 0.625rem; margin-top: 0.375rem; overflow: hidden; border: 2px solid var(--border-ink); border-radius: 999px; background-color: #FFFDF9; }
+html.dark .survey-track { background-color: #1E293B; }
+.survey-choice {
+  display: flex; align-items: center; gap: 0.875rem; min-height: 60px; padding: 0.75rem 1rem;
+  font-size: 17px; font-weight: 700; line-height: 1.35; color: #1C1917; background-color: #FFFDF9; cursor: pointer;
+  border: 2.5px solid var(--border-ink); border-radius: 1rem; box-shadow: 3px 3px 0 var(--shadow-ink);
+}
+html.dark .survey-choice { color: #F7F2E7; background-color: #1E293B; }
+.survey-choice input {
+  appearance: none; flex: none; width: 2rem; height: 2rem; margin: 0; border-radius: 0.75rem;
+  border: 2.5px solid var(--border-ink); background: #F7F2E7 center / 1.25rem no-repeat;
+}
+html.dark .survey-choice input { background-color: #0F172A; }
+.survey-choice input[type="radio"] { border-radius: 999px; }
+.survey-choice input:checked, html.dark .survey-choice input:checked {
+  background-color: #EAB308;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C1917' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.survey-choice:has(input:checked) { background-color: #FEF3C7; }
+html.dark .survey-choice:has(input:checked) { background-color: #3B230A; }
+.survey-choice:has(input:disabled) { box-shadow: none; border-style: dashed; cursor: default; }
+.survey-next { color: #1C1917; background-color: #FFFDF9; border: 3px solid var(--border-ink); }
+html.dark .survey-next { color: #F7F2E7; background-color: #1E293B; }
+.survey-next.is-ready, html.dark .survey-next.is-ready { color: #FFFFFF; background-color: #D92D20; }
+.survey-answer { display: block; width: 100%; padding: 0.75rem 1rem; text-align: left; color: #1C1917; background-color: #FFFDF9; border: 2.5px solid var(--border-ink); border-radius: 1rem; }
+html.dark .survey-answer { color: #F7F2E7; background-color: #1E293B; }
+.survey-answer span { display: block; overflow-wrap: anywhere; }
+.survey-answer-ask { font-size: 1rem; line-height: 1.4; }
+.survey-answer-words { margin-top: 0.25rem; font-size: 17px; font-weight: 700; line-height: 1.35; white-space: pre-line; }

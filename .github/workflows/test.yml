@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [lost-tasks, everyday, update, screens]
+        part: [lost-tasks, everyday, survey, update, screens]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 } # the update test runs the older version from history
