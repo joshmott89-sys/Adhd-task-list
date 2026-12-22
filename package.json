@@ -1,0 +1,14 @@
+{
+  "name": "focusfive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i src/styles.css -o styles.css --minify",
+    "test": "node --test tests/unit/*.test.js",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "tailwindcss": "3.4.17"
+  }
+}
