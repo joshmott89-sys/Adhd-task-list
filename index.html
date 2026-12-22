@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>FOCUS FIVE — Log Pose Task Triage</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; media-src blob:; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com; form-action 'none'; base-uri 'none'" />
+  <title>FocusFive</title>
 
   <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="./manifest.json" />
@@ -15,288 +16,19 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-180.png" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Oswald (Bold Condensed Display) & Atkinson Hyperlegible (High-Clarity Body) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    if (window.tailwind) tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Oswald', 'Impact', 'sans-serif'],
-            sans: ['Atkinson Hyperlegible', 'Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            parchment: '#F7F2E7',
-            parchmentCard: '#FFFDF9',
-            seaInk: '#111827',
-            seaCard: '#1E293B',
-            crimsonFlag: '#D92D20',
-            saffronGold: '#EAB308',
-            charcoalInk: '#1C1917',
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    /* ==========================================================================
-       GRAND LINE TACTILE — NAUTICAL CARTOGRAPHY & MANGA INK STYLES
-       ========================================================================== */
-    :root {
-      --bg-canvas: #F7F2E7;
-      --grid-ink: rgba(28, 25, 23, 0.045);
-      --border-ink: #1C1917;
-      --shadow-ink: #1C1917;
-    }
-
-    html { touch-action: manipulation; }
-    #text-dump-input { font-size: 16px; }
-
-    html.dark {
-      --bg-canvas: #111827;
-      --grid-ink: rgba(247, 242, 231, 0.04);
-      --border-ink: #E5E0D5;
-      --shadow-ink: #030712;
-    }
-
-    body {
-      background-color: var(--bg-canvas);
-      /* Subtle nautical chart coordinate grid + compass rhumb lines */
-      background-image:
-        linear-gradient(to right, var(--grid-ink) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-ink) 1px, transparent 1px),
-        radial-gradient(circle at 85% 15%, rgba(234, 179, 8, 0.07) 0%, transparent 45%);
-      background-size: 36px 36px, 36px 36px, 100% 100%;
-      color: #1C1917;
-      font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
-    }
-
-    html.dark body {
-      color: #F7F2E7;
-    }
-
-    /* Bold Manga-Panel Border & Hard Tactile Offset Shadow */
-    .manga-panel {
-      border: 2.5px solid var(--border-ink);
-      box-shadow: 3px 3px 0px var(--shadow-ink);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
-    }
-
-    .manga-panel-sm {
-      border: 2px solid var(--border-ink);
-      box-shadow: 2px 2px 0px var(--shadow-ink);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    .manga-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px var(--shadow-ink);
-    }
-
-    /* Tier 1 Critical Task: Thick 6px Crimson Flag Left Bar */
-    .tier-critical {
-      border-left: 7px solid #D92D20 !important;
-    }
-
-    /* Tier 2 Aged 5+ Days Stagnation: Warm Amber Parchment Tint */
-    .tier-aged {
-      background-color: #FEF3C7 !important;
-    }
-    html.dark .tier-aged {
-      background-color: #3B230A !important;
-    }
-
-    /* Heavy Crimson Ink-Stamp ("CLEARED / DON!!") Slam Animation */
-    @keyframes stampSlam {
-      0% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(2.1) rotate(-18deg);
-      }
-      65% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.94) rotate(-6deg);
-      }
-      100% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1) rotate(-7deg);
-      }
-    }
-
-    .cleared-ink-stamp {
-      position: absolute;
-      top: 50%;
-      left: 52%;
-      transform: translate(-50%, -50%) rotate(-7deg);
-      border: 3.5px solid #D92D20;
-      color: #D92D20;
-      background-color: rgba(255, 253, 249, 0.94);
-      padding: 2px 14px;
-      border-radius: 6px;
-      font-family: 'Oswald', sans-serif;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      pointer-events: none;
-      z-index: 20;
-      box-shadow: 2px 2px 0px rgba(217, 45, 32, 0.25);
-      animation: stampSlam 0.24s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
-    }
-
-    html.dark .cleared-ink-stamp {
-      background-color: rgba(17, 24, 39, 0.95);
-    }
-
-    /* Manga "DON!!" Micro-Shake Impact */
-    @keyframes donImpactShake {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-4px, 2px); }
-      40% { transform: translate(4px, -2px); }
-      60% { transform: translate(-3px, -1px); }
-      80% { transform: translate(2px, 1px); }
-    }
-
-    .don-shake {
-      animation: donImpactShake 0.24s ease-out;
-    }
-
-    /* Card Entrance & Exit */
-    @keyframes cardDrawIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .task-card-enter {
-      animation: cardDrawIn 0.26s ease-out forwards;
-    }
-
-    .task-card-exit {
-      opacity: 0;
-      transform: translateX(18px);
-      transition: opacity 0.28s ease, transform 0.28s ease;
-    }
-
-    /* Pulsing Brass & Crimson Ring for Center Voice Dump CTA */
-    @keyframes voiceBeaconIdle {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.55), 3px 3px 0px var(--shadow-ink);
-      }
-      50% {
-        box-shadow: 0 0 0 9px rgba(234, 179, 8, 0), 3px 3px 0px var(--shadow-ink);
-      }
-    }
-
-    @keyframes voiceBeaconActive {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(217, 45, 32, 0.65), 3px 3px 0px var(--shadow-ink);
-      }
-      50% {
-        box-shadow: 0 0 0 14px rgba(217, 45, 32, 0), 3px 3px 0px var(--shadow-ink);
-      }
-    }
-
-    .voice-cta-idle {
-      animation: voiceBeaconIdle 3s infinite ease-in-out;
-    }
-
-    .voice-cta-listening {
-      animation: voiceBeaconActive 1.1s infinite ease-in-out;
-      background-color: #B91C1C !important;
-    }
-
-    /* Browser surfaces themed from the palette */
-    ::selection { background: #EAB308; color: #1C1917; }
-    input, textarea { caret-color: #D92D20; }
-    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
-      outline: 3px solid #EAB308;
-      outline-offset: 2px;
-    }
-
-    /* Guided voice setup */
-    .setup-step-num {
-      width: 2.5rem; height: 2.5rem; flex: none;
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1.25rem; line-height: 1;
-      background: #EAB308; color: #1C1917;
-      border: 2.5px solid #1C1917; border-radius: 0.75rem;
-      box-shadow: 2px 2px 0 #1C1917;
-    }
-    #voice-setup-status[data-kind="error"] { color: #B42318; }
-    #voice-setup-status[data-kind="busy"] { color: #57534E; }
-    html.dark #voice-setup-status[data-kind="error"] { color: #FCA5A5; }
-    html.dark #voice-setup-status[data-kind="busy"] { color: #CBD5E1; }
-    @keyframes setupDoneIn {
-      from { opacity: 0; transform: translateY(10px) rotate(-1.5deg) scale(0.97); }
-      to { opacity: 1; transform: none; }
-    }
-    #voice-setup-done:not(.hidden) { animation: setupDoneIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    @media (prefers-reduced-motion: reduce) {
-      #voice-setup-done:not(.hidden) { animation: none; }
-    }
-
-    /* Live Nautical Audio Waveform Bars */
-    @keyframes nauticalWave {
-      0%, 100% { height: 6px; }
-      50% { height: 24px; }
-    }
-
-    .nautical-bar {
-      width: 4px;
-      border-radius: 2px;
-      background-color: #D92D20;
-      animation: nauticalWave 0.85s ease-in-out infinite;
-    }
-    .nautical-bar:nth-child(2) { animation-delay: 0.14s; background-color: #EAB308; }
-    .nautical-bar:nth-child(3) { animation-delay: 0.28s; }
-    .nautical-bar:nth-child(4) { animation-delay: 0.10s; background-color: #EAB308; }
-    .nautical-bar:nth-child(5) { animation-delay: 0.24s; }
-
-    /* Log Pose Magnetic Needle Gentle Wobble & Lock */
-    @keyframes needleLockWobble {
-      0%, 100% { transform: rotate(-28deg); }
-      35% { transform: rotate(-22deg); }
-      70% { transform: rotate(-31deg); }
-    }
-
-    @keyframes needleSeekSpin {
-      0% { transform: rotate(-28deg); }
-      60% { transform: rotate(348deg); }
-      100% { transform: rotate(332deg); }
-    }
-
-    .log-pose-needle {
-      transform-origin: 50px 50px;
-      animation: needleLockWobble 4.5s ease-in-out infinite;
-    }
-
-    .log-pose-needle.seeking {
-      animation: needleSeekSpin 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-  </style>
+  <!-- Everything the app needs is on this address, so it opens with no signal and nothing outside can run here.
+       The two AI services are the only other places it may talk to. -->
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./js/app.js"></script>
 </head>
 
 <body id="app-body" class="min-h-screen flex flex-col justify-between transition-colors duration-200 selection:bg-amber-200 selection:text-stone-900">
 
   <!-- ========================================================================
-       CLEAN TOP NAVIGATION HEADER (Log Pose Brand, Weekly Arc, Theme, Gear)
+       CLEAN TOP NAVIGATION HEADER (name, wins this week, light or dark, settings)
        ======================================================================== -->
   <header class="w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2 relative z-30">
-    <!-- Custom Inline SVG Log Pose Emblem + Bold Oswald Title -->
+    <!-- Compass emblem and name -->
     <div class="flex items-center gap-2.5">
       <div class="w-10 h-10 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 manga-panel-sm flex items-center justify-center shrink-0">
         <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -315,52 +47,42 @@
         </svg>
       </div>
       <div>
-        <div class="flex items-center gap-2">
-          <h1 class="font-display text-2xl font-bold tracking-wide uppercase text-charcoalInk dark:text-parchment leading-none">
-            FOCUS FIVE
-          </h1>
-          <span id="sim-day-badge" class="hidden font-display text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-300 text-charcoalInk border border-charcoalInk">
-            +0D
-          </span>
-        </div>
-        <p class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400 mt-0.5">
-          Log Pose Triage
-        </p>
+        <h1 class="font-display text-2xl font-bold tracking-wide uppercase text-charcoalInk dark:text-parchment leading-none">
+          Focus Five
+        </h1>
       </div>
     </div>
 
-    <!-- Right Header Controls: Weekly Arc Gauge Button, Day/Night Toggle, Hidden Gear Popover -->
+    <!-- Wins this week, light or dark, settings -->
     <div class="flex items-center gap-2">
-      <!-- Weekly Arc Celebration Button with Live Saffron Gold Progress Gauge -->
-      <button
+            <button
         id="open-wins-btn"
         type="button"
-        title="View Weekly Arc Wins"
+        aria-label="See what you have done this week"
         class="manga-panel-sm manga-btn px-3 py-1.5 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 flex items-center gap-2 text-left"
       >
         <div>
           <div class="flex items-center gap-1.5">
-            <span class="font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">
-              Weekly Arc
+            <span class="whitespace-nowrap font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">
+              This week
             </span>
-            <span id="wins-count-pill" class="font-display text-xs font-bold px-1.5 py-0.2 rounded bg-saffronGold text-charcoalInk border border-charcoalInk">
+            <span id="wins-count-pill" class="font-display text-xs font-bold px-1.5 rounded bg-saffronGold text-charcoalInk border border-charcoalInk">
               0
             </span>
           </div>
-          <!-- Mini Saffron Gold Arc Progress Bar -->
-          <div class="w-20 h-1.5 bg-stone-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1 border border-charcoalInk/40">
-            <div id="header-arc-bar" class="h-full bg-saffronGold transition-all duration-300" style="width: 30%;"></div>
+          <!-- Progress bar -->
+          <div class="w-full h-1.5 bg-stone-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1 border border-charcoalInk/40">
+            <div id="header-arc-bar" class="h-full w-0 bg-saffronGold transition-all duration-300"></div>
           </div>
         </div>
       </button>
 
-      <!-- Day Parchment / Deep Sea Ink Night Toggle -->
+      <!-- Light or dark -->
       <button
         id="theme-toggle-btn"
         type="button"
-        aria-label="Toggle Parchment or Deep Sea Ink theme"
-        title="Switch Parchment / Deep Sea Ink"
-        class="manga-panel-sm manga-btn w-10 h-10 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 flex items-center justify-center text-charcoalInk dark:text-parchment"
+        aria-label="Switch between light and dark"
+        class="manga-panel-sm manga-btn shrink-0 w-11 h-11 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 flex items-center justify-center text-charcoalInk dark:text-parchment"
       >
         <!-- Sun Icon (shown in dark mode) -->
         <svg class="w-5 h-5 hidden dark:block text-saffronGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -373,14 +95,13 @@
         </svg>
       </button>
 
-      <!-- Subtle Settings Popover Trigger (Houses Time Sim & Demo Reset out of main UI) -->
+      <!-- Settings -->
       <div class="relative">
         <button
           id="gear-menu-btn"
           type="button"
-          aria-label="Settings and Time Simulator"
-          title="Settings & 5-Day Stagnation Clock"
-          class="manga-panel-sm manga-btn w-10 h-10 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 flex items-center justify-center text-charcoalInk dark:text-parchment"
+          aria-label="Settings"
+          class="manga-panel-sm manga-btn shrink-0 w-11 h-11 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 flex items-center justify-center text-charcoalInk dark:text-parchment"
         >
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -388,7 +109,6 @@
           </svg>
         </button>
 
-        <!-- Hidden Simulator & Demo Controls Popover -->
         <div
           id="gear-popover"
           class="hidden absolute right-0 mt-2 w-72 max-h-[78vh] overflow-y-auto rounded-2xl bg-[#FFFDF9] dark:bg-slate-800 manga-panel p-4 z-50"
@@ -397,8 +117,8 @@
             <span class="font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">
               Settings
             </span>
-            <button id="close-gear-btn" aria-label="Close settings" type="button" class="text-xs font-bold text-stone-500 hover:text-charcoalInk dark:hover:text-white px-1.5 py-0.5">
-              ✕
+            <button id="close-gear-btn" aria-label="Close settings" type="button" class="-my-2 -mr-2 w-11 h-11 flex items-center justify-center text-charcoalInk dark:text-parchment">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
             </button>
           </div>
           <!-- Voice: guided setup lives in its own screen; this is just the status and the way in -->
@@ -427,14 +147,13 @@
               id="user-context-input"
               rows="3"
               placeholder="Period 1 starts 8:50. Lunch is 12:40. “The office” means front admin."
-              class="w-full rounded-xl border-[2.5px] border-charcoalInk dark:border-parchment bg-parchment dark:bg-slate-900 text-charcoalInk dark:text-parchment placeholder:text-stone-500 dark:placeholder:text-slate-400 px-3 py-2"
-              style="font-size:16px"
+              class="text-[16px] w-full rounded-xl border-[2.5px] border-charcoalInk dark:border-parchment bg-parchment dark:bg-slate-900 text-charcoalInk dark:text-parchment placeholder:text-stone-600 dark:placeholder:text-slate-400 px-3 py-2"
             ></textarea>
             <p id="user-context-saved" class="hidden text-xs font-bold text-stone-600 dark:text-slate-300 mt-1" aria-live="polite">Saved.</p>
           </div>
 
           <!-- Backup: a copy of the tasks saved to the phone (never online) -->
-          <div class="pb-3 mb-3 border-b-2 border-stone-200 dark:border-slate-700">
+          <div>
             <p class="font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Backup</p>
             <p id="backup-status-line" class="text-sm font-bold text-charcoalInk dark:text-parchment mt-1 mb-2" aria-live="polite">No backup yet.</p>
             <div class="grid grid-cols-2 gap-2">
@@ -446,11 +165,11 @@
               </button>
             </div>
             <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
-            <p class="text-xs text-stone-600 dark:text-slate-300 leading-relaxed mt-2">Saves to your phone, not online. Each backup replaces the last one.</p>
+            <p id="backup-where" class="text-xs text-stone-600 dark:text-slate-300 leading-relaxed mt-2"></p>
           </div>
 
           <!-- Install: always available here, even when the browser will not offer it by itself -->
-          <div id="install-section" class="pb-3 mb-3 border-b-2 border-stone-200 dark:border-slate-700">
+          <div id="install-section" class="pt-3 mt-3 border-t-2 border-stone-200 dark:border-slate-700">
             <p class="font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Home screen</p>
             <button id="install-app-btn" type="button" class="mt-2 w-full manga-panel-sm manga-btn min-h-[44px] px-3 rounded-xl bg-saffronGold font-display text-sm font-bold uppercase tracking-wider text-charcoalInk">
               Install app
@@ -459,100 +178,80 @@
             <ol id="install-help" class="hidden mt-2 pl-5 list-decimal space-y-1 text-sm text-charcoalInk dark:text-slate-200 leading-snug marker:font-bold"></ol>
           </div>
 
-          <p class="font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment mb-1">
-            5-Day Drift Tester
-          </p>
-          <p class="text-xs text-stone-600 dark:text-slate-300 leading-relaxed mb-3">
-            Tasks untouched for 5 days auto-escalate into your Top 5 as <span class="font-bold text-amber-700 dark:text-amber-300">DRIFTING 5D</span> so nothing gets lost at sea.
-          </p>
-          <div class="grid grid-cols-2 gap-2 mb-2.5">
-            <button
-              id="sim-plus-1d"
-              type="button"
-              class="manga-panel-sm manga-btn py-2 px-3 rounded-xl bg-parchment dark:bg-slate-700 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment"
-            >
-              +1 Day Drift
-            </button>
-            <button
-              id="sim-plus-5d"
-              type="button"
-              class="manga-panel-sm manga-btn py-2 px-3 rounded-xl bg-saffronGold font-display text-xs font-bold uppercase tracking-wider text-charcoalInk"
-            >
-              +5 Days Drift
-            </button>
+          <!-- Survey: always here for someone who skipped the popup -->
+          <div class="pt-3 mt-3 border-t-2 border-stone-200 dark:border-slate-700">
+            <p class="font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Help make it better</p>
+            <p id="survey-status-line" class="text-sm font-bold text-charcoalInk dark:text-parchment mt-1 mb-2" aria-live="polite"></p>
+            <button id="survey-open-btn" type="button" class="w-full manga-panel-sm manga-btn min-h-[44px] px-3 rounded-xl bg-saffronGold font-display text-sm font-bold uppercase tracking-wider text-charcoalInk"></button>
           </div>
-          <button
-            id="sim-reset-btn"
-            type="button"
-            class="w-full manga-panel-sm manga-btn py-2 px-3 rounded-xl bg-stone-200 dark:bg-slate-900 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-slate-200"
-          >
-            Reset Demo Tasks
-          </button>
+
         </div>
       </div>
     </div>
   </header>
 
   <!-- ========================================================================
-       MAIN CONTENT STAGE (Strict Top-5 Cards OR Single-Card Log Pose Mode)
+       MAIN CONTENT STAGE (the top five, or one quick job at a time)
        ======================================================================== -->
   <main id="main-stage" class="flex-1 w-full max-w-2xl mx-auto px-4 pt-2 pb-36 flex flex-col">
 
-    <!-- Front-of-Mind Nudge Banner (Appears only for 5d Drifting or Imminent Timed Tasks) -->
+    <!-- Front-of-Mind Nudge Banner (only for a task that has waited 5 days, or one due very soon) -->
     <div
       id="reminder-banner"
       class="hidden mb-3.5 rounded-2xl bg-amber-100 dark:bg-amber-950/90 manga-panel-sm px-4 py-3 flex items-start justify-between gap-3"
     >
       <div class="flex items-start gap-2.5">
-        <span class="mt-0.5 px-1.5 py-0.5 rounded bg-crimsonFlag text-white font-display text-[11px] font-bold uppercase tracking-wider shrink-0">
-          HEADS UP
+        <span class="mt-0.5 px-1.5 py-0.5 rounded bg-crimsonFlag text-white font-display text-xs font-bold uppercase tracking-wider shrink-0">
+          Heads up
         </span>
         <div>
           <p id="reminder-banner-title" class="font-display text-sm font-bold uppercase tracking-wide text-charcoalInk dark:text-amber-100">
-            Front-of-mind check-in
           </p>
-          <p id="reminder-banner-body" class="text-xs font-bold text-stone-700 dark:text-amber-200/90 mt-0.5 leading-snug"></p>
+          <p id="reminder-banner-body" class="text-sm font-bold text-stone-700 dark:text-amber-200/90 mt-0.5 leading-snug"></p>
         </div>
       </div>
       <button
         id="dismiss-reminder-btn"
         type="button"
         aria-label="Dismiss reminder"
-        class="p-1 rounded-lg text-charcoalInk dark:text-amber-200 hover:bg-amber-200/70 dark:hover:bg-amber-900 font-bold text-sm shrink-0"
+        class="-my-2 -mr-3 w-11 h-11 flex items-center justify-center rounded-lg text-charcoalInk dark:text-amber-200 shrink-0"
       >
-        ✕
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
       </button>
     </div>
 
-    <!-- Calm Reassurance Subheader (Strictly NO Backlog Count) -->
-    <div id="top-five-subheader" class="mb-3 flex items-center justify-between px-0.5">
-      <span class="font-display text-xs font-bold uppercase tracking-widest text-stone-600 dark:text-slate-400">
-        CURRENT TOP 5 TARGETS • REST HELD SAFELY
-      </span>
-      <span id="ai-status-pill" class="hidden font-display text-xs font-bold uppercase tracking-wider text-crimsonFlag flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-crimsonFlag animate-ping"></span>
-        CHARTING...
-      </span>
+    <!-- No count of the rest, on purpose: a number here reads as guilt -->
+    <div id="top-five-subheader" class="mb-2 flex items-center justify-between gap-3 px-0.5">
+      <h2 class="font-display text-sm font-bold uppercase tracking-wider text-stone-700 dark:text-slate-300">
+        Your top five right now
+      </h2>
+      <button id="open-all-btn" type="button" class="-mr-2 min-h-[44px] px-2 flex items-center gap-1 font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment underline decoration-2 decoration-saffronGold underline-offset-4">
+        All tasks
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      </button>
     </div>
 
+    <!-- Shown while a brain-dump is being sorted. The words are already saved by then. -->
+    <p id="sorting-line" role="status" class="hidden mb-3 px-3.5 py-2.5 rounded-2xl bg-[#FFFDF9] dark:bg-slate-800 border-2 border-dashed border-charcoalInk dark:border-parchment text-sm font-bold text-charcoalInk dark:text-parchment flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-crimsonFlag animate-pulse shrink-0" aria-hidden="true"></span>
+      Saved. Sorting it into tasks…
+    </p>
+
     <!-- ======================================================================
-         TOP-5 ACTIVE TASK LIST (Clean 2-Line Cards, Zero Numeric Score Badges)
+         TOP FIVE (two-line cards, no scores shown)
          ====================================================================== -->
-    <ul id="top-five-list" class="space-y-3" aria-label="Top 5 focus tasks">
+    <ul id="top-five-list" class="space-y-3" aria-label="Your top five tasks">
       <!-- Cards rendered dynamically -->
     </ul>
 
     <!-- ======================================================================
-         LOG POSE MODE (HOUR OF POWER — ONE <=5 MIN TARGET AT A TIME)
+         QUICK JOBS (one job of five minutes or less at a time)
          ====================================================================== -->
-    <section id="hop-stage" class="hidden flex-1 flex flex-col justify-center my-auto py-1" aria-label="Log Pose 5-Minute Sprint Mode">
+    <section id="hop-stage" class="hidden flex-1 flex flex-col justify-center my-auto py-1" aria-label="Quick jobs, one at a time">
 
-      <!-- Top Session Strip: 60:00 Session Clock + Arc Wins Counter -->
+      <!-- One-hour clock and jobs done -->
       <div class="mb-4 rounded-2xl bg-[#FFFDF9] dark:bg-slate-800 manga-panel px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <span class="px-2 py-1 rounded-lg bg-crimsonFlag text-white font-display text-xs font-bold uppercase tracking-wider">
-            LOG POSE
-          </span>
           <div class="flex items-center gap-2">
             <span id="hop-session-clock" class="font-display text-2xl font-bold tabular-nums text-charcoalInk dark:text-parchment leading-none">
               60:00
@@ -560,24 +259,24 @@
             <button
               id="hop-timer-toggle-btn"
               type="button"
-              class="manga-panel-sm manga-btn px-2.5 py-1 rounded-lg bg-saffronGold font-display text-xs font-bold uppercase tracking-wider text-charcoalInk"
+              class="manga-panel-sm manga-btn min-h-[44px] px-3 rounded-lg bg-saffronGold font-display text-xs font-bold uppercase tracking-wider text-charcoalInk"
             >
-              START
+              Start
             </button>
             <button
               id="hop-timer-reset-btn"
               type="button"
-              class="manga-panel-sm manga-btn px-2 py-1 rounded-lg bg-parchment dark:bg-slate-700 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment"
+              class="manga-panel-sm manga-btn min-h-[44px] px-3 rounded-lg bg-parchment dark:bg-slate-700 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment"
             >
-              RESET
+              Reset
             </button>
           </div>
         </div>
 
-        <!-- Session Arc Wins (Zero remaining-queue counter) -->
+        <!-- Jobs done this time -->
         <div class="flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/70 border-2 border-charcoalInk dark:border-amber-500/60">
           <span class="font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-amber-200">
-            ARC WINS
+            Done
           </span>
           <span id="hop-session-wins" class="font-display text-xl font-bold text-crimsonFlag dark:text-saffronGold tabular-nums leading-none">
             0
@@ -585,27 +284,22 @@
         </div>
       </div>
 
-      <!-- WANTED / BOUNTY-STYLE SINGLE TARGET CARD -->
+      <!-- The one job -->
       <div
         id="hop-active-card"
         class="relative rounded-3xl bg-[#FFFDF9] dark:bg-slate-800 manga-panel p-6 sm:p-7 overflow-hidden"
       >
-        <!-- Top Bounty Header + Animated Brass-and-Crimson Compass Ring -->
+        <!-- Heading and five-minute timer -->
         <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-dashed border-stone-300 dark:border-slate-600">
-          <div>
-            <span class="font-display text-xs font-bold uppercase tracking-[0.2em] text-crimsonFlag block">
-              LOCKED TARGET • 5-MIN SPRINT
-            </span>
-            <span class="font-display text-lg font-bold uppercase tracking-wide text-charcoalInk dark:text-parchment">
-              ONE ISLAND AT A TIME
-            </span>
-          </div>
+          <h2 class="font-display text-lg font-bold uppercase tracking-wide text-charcoalInk dark:text-parchment leading-tight">
+            Just this one
+          </h2>
 
           <!-- Animated Brass & Crimson Compass Needle Ring + 5-Min Sprint Timer -->
           <button
             id="hop-sprint-ring-btn"
             type="button"
-            title="Tap to start or reset 5-minute sprint timer"
+            aria-label="Start or reset the five-minute timer"
             class="manga-panel-sm manga-btn px-3 py-1.5 rounded-2xl bg-parchment dark:bg-slate-900 flex items-center gap-2.5"
           >
             <svg class="w-9 h-9" viewBox="0 0 100 100">
@@ -633,8 +327,8 @@
               </g>
             </svg>
             <div class="text-left">
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400">
-                SPRINT
+              <span class="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-slate-400">
+                Timer
               </span>
               <span id="hop-sprint-clock" class="font-display text-lg font-bold tabular-nums text-charcoalInk dark:text-parchment leading-none">
                 5:00
@@ -645,12 +339,8 @@
 
         <!-- Single Micro-Task Title & 1-Line Context -->
         <div class="my-2">
-          <h2 id="hop-task-title" class="text-2xl sm:text-3xl font-bold text-charcoalInk dark:text-parchment leading-snug">
-            Reply to Sarah’s IEP meeting time confirmation
-          </h2>
-          <p id="hop-task-context" class="mt-2.5 text-sm font-bold text-stone-600 dark:text-slate-300">
-            Time-sensitive • Today
-          </p>
+          <p id="hop-task-title" class="text-2xl sm:text-3xl font-bold text-charcoalInk dark:text-parchment leading-snug break-words"></p>
+          <p id="hop-task-context" class="mt-2.5 text-sm font-bold text-stone-600 dark:text-slate-300"></p>
         </div>
 
         <!-- Primary Action Buttons -->
@@ -663,7 +353,7 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span>CLEARED! NEXT TARGET</span>
+            <span>Done, next one</span>
           </button>
 
           <button
@@ -671,7 +361,7 @@
             type="button"
             class="manga-panel manga-btn py-4 px-5 rounded-2xl bg-parchment dark:bg-slate-700 text-charcoalInk dark:text-parchment font-display text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-1.5"
           >
-            <span>NEXT ISLAND (SKIP)</span>
+            <span>Skip for now</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
@@ -679,72 +369,58 @@
         </div>
       </div>
 
-      <!-- Log Pose All-5-Min-Targets-Cleared State -->
+      <!-- No quick jobs left -->
       <div id="hop-empty-card" class="hidden rounded-3xl bg-[#FFFDF9] dark:bg-slate-800 manga-panel p-7 text-center">
-        <span class="inline-block px-3 py-1 rounded-lg bg-saffronGold text-charcoalInk font-display text-xs font-bold uppercase tracking-widest border-2 border-charcoalInk mb-3">
-          SECTOR CLEARED
-        </span>
         <h3 class="font-display text-2xl font-bold uppercase text-charcoalInk dark:text-parchment">
-          All 5-Minute Targets Cleared!
+          No quick jobs left
         </h3>
         <p class="text-sm text-stone-600 dark:text-slate-300 mt-1.5 max-w-sm mx-auto leading-relaxed">
-          Voice-dump quick errands anytime, load sample 5-minute teacher jobs, or head back to your Top 5 deck.
+          Jobs of five minutes or less show up here one at a time. Add one whenever it comes to mind.
         </p>
         <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
           <button
-            id="hop-load-samples-btn"
-            type="button"
-            class="manga-panel-sm manga-btn px-4 py-2.5 rounded-xl bg-saffronGold font-display text-xs font-bold uppercase tracking-wider text-charcoalInk"
-          >
-            Load 5-Min Quick Jobs
-          </button>
-          <button
             id="hop-exit-empty-btn"
             type="button"
-            class="manga-panel-sm manga-btn px-4 py-2.5 rounded-xl bg-parchment dark:bg-slate-700 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment"
+            class="manga-panel-sm manga-btn min-h-[48px] px-5 rounded-xl bg-saffronGold font-display text-sm font-bold uppercase tracking-wider text-charcoalInk"
           >
-            Back to Top 5
+            Back to my top five
           </button>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         CALM CLEAR DECK EMPTY STATE
+         NOTHING TO DO
          ====================================================================== -->
     <div id="empty-state" class="hidden my-auto py-12 px-6 text-center rounded-3xl bg-[#FFFDF9] dark:bg-slate-800 manga-panel">
-      <span class="inline-block px-3 py-1 rounded-lg bg-saffronGold text-charcoalInk font-display text-xs font-bold uppercase tracking-widest border-2 border-charcoalInk mb-3">
-        CLEAR HORIZON
-      </span>
       <h2 class="font-display text-2xl font-bold uppercase text-charcoalInk dark:text-parchment">
-        Deck is Clear
+        All clear
       </h2>
       <p class="text-sm text-stone-600 dark:text-slate-300 mt-1.5 max-w-xs mx-auto leading-relaxed">
-        Nothing urgent on your radar. Hit Voice Dump whenever a thought pops up between bells.
+        Nothing to do right now. Tap Voice Dump whenever a thought pops up.
       </p>
     </div>
   </main>
 
   <!-- ========================================================================
-       THUMB-ZONE CORRIDOR BOTTOM DOCK (ONE-HANDED ERGONOMICS)
+       BOTTOM BAR
        ======================================================================== -->
   <div class="fixed bottom-0 inset-x-0 z-30 pointer-events-none">
     <div class="max-w-2xl mx-auto px-3 pb-4 pt-2 pointer-events-auto">
 
-      <!-- Voice notes waiting to be sorted (no signal, limit reached, or key problem) -->
+      <!-- Voice notes that are saved but not sorted yet -->
       <div id="voice-pending-strip" class="hidden w-full mb-3 rounded-2xl bg-[#FEF3C7] dark:bg-[#3B230A] manga-panel-sm px-3.5 py-2.5 flex items-center gap-3" role="status">
         <p id="voice-pending-text" class="flex-1 text-sm font-bold text-charcoalInk dark:text-parchment leading-snug"></p>
         <div class="flex flex-col gap-1.5 shrink-0">
-          <button id="voice-pending-retry-btn" type="button" class="manga-btn min-h-[36px] px-3 rounded-lg bg-saffronGold border-2 border-charcoalInk font-display text-xs font-bold uppercase tracking-wider text-charcoalInk">Try now</button>
-          <button id="voice-pending-discard-btn" type="button" class="min-h-[36px] px-3 rounded-lg font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment underline underline-offset-4">Delete</button>
+          <button id="voice-pending-retry-btn" type="button" class="manga-btn min-h-[44px] px-3 rounded-lg bg-saffronGold border-2 border-charcoalInk font-display text-xs font-bold uppercase tracking-wider text-charcoalInk">Try now</button>
+          <button id="voice-pending-discard-btn" type="button" class="min-h-[44px] px-3 rounded-lg font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment underline underline-offset-4">Delete</button>
         </div>
       </div>
 
-      <!-- Live Continuous Speech Transcript Card (Stays open across natural thinking pauses) -->
+      <!-- Shown while recording or listening -->
       <div id="live-transcript-box" class="hidden w-full mb-3 rounded-2xl bg-[#FFFDF9] dark:bg-slate-800 manga-panel p-4">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2.5">
-            <!-- Nautical Audio Waveform -->
             <div class="flex items-center gap-1 h-6" aria-hidden="true">
               <span class="nautical-bar"></span>
               <span class="nautical-bar"></span>
@@ -754,10 +430,10 @@
             </div>
             <div>
               <span id="live-box-title" class="font-display text-xs font-bold uppercase tracking-wider text-crimsonFlag block">
-                LISTENING CONTINUOUSLY — PAUSE ANYTIME
+                Listening
               </span>
-              <span id="live-box-sub" class="text-[11px] font-bold text-stone-500 dark:text-slate-400">
-                Won’t cut off until you tap Done &amp; Triage
+              <span id="live-box-sub" class="text-xs font-bold text-stone-600 dark:text-slate-400">
+                Pause as long as you like
               </span>
             </div>
           </div>
@@ -766,16 +442,16 @@
             <button
               id="cancel-mic-btn"
               type="button"
-              class="manga-panel-sm manga-btn px-2.5 py-1.5 rounded-xl bg-parchment dark:bg-slate-700 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment"
+              class="manga-panel-sm manga-btn min-h-[44px] px-3 rounded-xl bg-parchment dark:bg-slate-700 font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment"
             >
-              CANCEL
+              Cancel
             </button>
             <button
               id="stop-mic-early-btn"
               type="button"
-              class="manga-panel-sm manga-btn px-3.5 py-1.5 rounded-xl bg-crimsonFlag font-display text-xs font-bold uppercase tracking-wider text-white"
+              class="manga-panel-sm manga-btn min-h-[44px] px-4 rounded-xl bg-crimsonFlag font-display text-xs font-bold uppercase tracking-wider text-white"
             >
-              DONE &amp; TRIAGE
+              Done
             </button>
           </div>
         </div>
@@ -784,68 +460,45 @@
         </p>
       </div>
 
-      <!-- Slide-Up Quick-Text & Teacher Sample Brain-Dump Drawer -->
+      <!-- Typing -->
       <div id="text-dump-drawer" class="hidden w-full mb-3 rounded-2xl bg-[#FFFDF9] dark:bg-slate-800 manga-panel p-4">
         <div class="flex items-center justify-between mb-2.5">
-          <span class="font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">
-            BRAIN-DUMP OR 1-CLICK TEACHER TESTS
-          </span>
-          <button id="close-text-drawer-btn" type="button" class="font-display text-xs font-bold uppercase text-stone-500 hover:text-charcoalInk dark:hover:text-white px-2 py-0.5">
-            CLOSE ✕
+          <label for="text-dump-input" class="font-display text-base font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">
+            What’s on your mind?
+          </label>
+          <button id="close-text-drawer-btn" type="button" class="-my-2 -mr-2 min-h-[44px] px-2 font-display text-sm font-bold uppercase tracking-wider text-stone-700 dark:text-slate-300">
+            Close
           </button>
         </div>
 
-        <!-- One-Click Teacher Sample Dumps -->
-        <div class="flex flex-col sm:flex-row flex-wrap gap-2 mb-3">
-          <button
-            type="button"
-            class="sample-dump-btn manga-panel-sm manga-btn text-left text-xs font-bold px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/60 text-charcoalInk dark:text-red-100 border-l-4 border-l-crimsonFlag"
-            data-sample="Just had a conversation with Mr. Mott in English. Joe was punching on with Teddy during period three. Need to speak with both students very urgently, contact parents, and issue consequences, likely a suspension."
-          >
-            1. Urgent Incident: Mr. Mott / Joe &amp; Teddy
-          </button>
-          <button
-            type="button"
-            class="sample-dump-btn manga-panel-sm manga-btn text-left text-xs font-bold px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-charcoalInk dark:text-amber-100"
-            data-sample="Quick five minute jobs: text Mum back about Sunday dinner, pay the overdue $18 library fine online, approve Jake's excursion form, and order cat food."
-          >
-            2. 5-Min Quick Wins (Log Pose Mode)
-          </button>
-          <button
-            type="button"
-            class="sample-dump-btn manga-panel-sm manga-btn text-left text-xs font-bold px-3 py-2 rounded-xl bg-parchment dark:bg-slate-700 text-charcoalInk dark:text-parchment"
-            data-sample="At some point I should renew my library card and order more printer ink."
-          >
-            3. Low-Urgency Admin (5-Day Drift Test)
-          </button>
-        </div>
-
-        <!-- Textarea + Submit -->
         <form id="text-dump-form" class="flex flex-col sm:flex-row gap-2">
           <textarea
             id="text-dump-input"
-            rows="2"
-            placeholder="Ramble freely here... AI splits tasks and keeps only your Top 5."
-            class="flex-1 rounded-xl bg-parchment dark:bg-slate-900 border-2 border-charcoalInk dark:border-slate-500 px-3 py-2 text-sm font-bold text-charcoalInk dark:text-parchment placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-saffronGold resize-none"
+            rows="4"
+            placeholder="Type it all out in any order. It gets split into tasks for you."
+            class="flex-1 rounded-xl bg-parchment dark:bg-slate-900 border-2 border-charcoalInk dark:border-slate-500 px-3 py-2 font-bold text-charcoalInk dark:text-parchment placeholder:text-stone-600 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-saffronGold resize-none"
           ></textarea>
           <button
             type="submit"
             id="submit-dump-btn"
-            class="manga-panel-sm manga-btn px-4 py-2.5 rounded-xl bg-crimsonFlag text-white font-display text-sm font-bold uppercase tracking-wider shrink-0 flex items-center justify-center gap-1.5"
+            class="manga-panel-sm manga-btn min-h-[48px] px-4 rounded-xl bg-crimsonFlag text-white font-display text-sm font-bold uppercase tracking-wider shrink-0 flex items-center justify-center gap-1.5"
           >
-            <span>TRIAGE TOP 5</span>
+            <span>Sort it</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </button>
+          <button id="keep-as-one-btn" type="button" class="hidden manga-panel-sm manga-btn min-h-[48px] px-4 rounded-xl bg-saffronGold font-display text-sm font-bold uppercase tracking-wider text-charcoalInk shrink-0">
+            Keep it as one task
+          </button>
         </form>
       </div>
 
-      <!-- THREE LARGE THUMB-FRIENDLY CORRIDOR CONTROLS -->
+      <!-- Three big buttons -->
       <div class="rounded-3xl bg-[#FFFDF9]/95 dark:bg-slate-900/95 backdrop-blur-md manga-panel p-2.5 grid grid-cols-3 gap-2.5 items-center">
 
-        <!-- 1. Left Thumb Control: LOG POSE (5-Min Single-Task Sprint Mode) -->
+        <!-- 1. Quick jobs -->
         <button
           id="toggle-hop-btn"
           type="button"
@@ -856,11 +509,11 @@
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
           </svg>
           <span id="hop-btn-label" class="font-display text-xs sm:text-sm font-bold uppercase tracking-wider leading-none">
-            LOG POSE
+            Quick jobs
           </span>
         </button>
 
-        <!-- 2. Center Oversized Crimson VOICE DUMP Microphone CTA -->
+        <!-- 2. Talk -->
         <button
           id="mic-btn"
           type="button"
@@ -873,11 +526,11 @@
             <line x1="12" y1="19" x2="12" y2="22"></line>
           </svg>
           <span id="mic-cta-text" class="font-display text-xs sm:text-sm font-bold uppercase tracking-wider leading-none">
-            VOICE DUMP
+            Voice dump
           </span>
         </button>
 
-        <!-- 3. Right Thumb Control: TYPE / TEST Drawer -->
+        <!-- 3. Type -->
         <button
           id="open-text-drawer-btn"
           type="button"
@@ -888,7 +541,7 @@
             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
           </svg>
           <span class="font-display text-xs sm:text-sm font-bold uppercase tracking-wider leading-none">
-            TYPE / TEST
+            Type
           </span>
         </button>
 
@@ -897,21 +550,21 @@
   </div>
 
   <!-- ========================================================================
-       5-SECOND UNDO TOAST
+       UNDO (above every sheet)
        ======================================================================== -->
   <div
     id="undo-toast"
     role="status"
     aria-live="polite"
-    class="fixed bottom-28 left-1/2 -translate-x-1/2 z-40 hidden items-center gap-3 px-4 py-2.5 rounded-2xl bg-charcoalInk dark:bg-parchment text-parchment dark:text-charcoalInk manga-panel-sm text-xs font-bold"
+    class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[65] w-max max-w-[calc(100%-2rem)] hidden items-center gap-4 pl-4 pr-2 py-2 rounded-2xl bg-charcoalInk dark:bg-parchment text-parchment dark:text-charcoalInk manga-panel-sm text-xs font-bold"
   >
-    <span id="undo-toast-msg" class="font-display uppercase tracking-wider">DON!! TARGET CLEARED</span>
+    <span id="undo-toast-msg" class="text-sm"></span>
     <button
       id="undo-action-btn"
       type="button"
-      class="px-2.5 py-1 rounded-lg bg-saffronGold text-charcoalInk font-display uppercase tracking-wider font-bold border border-charcoalInk"
+      class="min-h-[44px] px-4 rounded-xl bg-saffronGold text-charcoalInk font-display text-sm uppercase tracking-wider font-bold border-2 border-charcoalInk"
     >
-      UNDO
+      Undo
     </button>
   </div>
 
@@ -924,7 +577,7 @@
        ======================================================================== -->
   <div id="voice-setup-sheet" role="dialog" aria-modal="true" aria-labelledby="voice-setup-title"
        class="hidden fixed inset-0 z-[60] overflow-y-auto bg-parchment dark:bg-seaInk">
-    <div class="mx-auto w-full max-w-md px-5 pb-10" style="padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));">
+    <div class="mx-auto w-full max-w-md px-5 pb-10 sheet-top">
       <div class="flex items-center justify-between gap-3">
         <h2 id="voice-setup-title" tabindex="-1" class="font-display text-3xl font-bold uppercase tracking-wide text-charcoalInk dark:text-parchment leading-none focus:outline-none">
           Set up voice
@@ -960,13 +613,13 @@
           <div class="flex-1 min-w-0">
             <p class="text-base font-bold text-charcoalInk dark:text-parchment leading-snug pt-1.5">Come back to this screen and tap the red button.</p>
             <button id="voice-setup-paste-btn" type="button"
-                    class="mt-3 w-full manga-btn min-h-[56px] px-4 rounded-2xl bg-crimsonFlag border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-white" style="box-shadow: 3px 3px 0 var(--shadow-ink);">
+                    class="mt-3 w-full manga-btn hard-shadow min-h-[56px] px-4 rounded-2xl bg-crimsonFlag border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-white">
               Paste my key
             </button>
             <label for="voice-setup-key-input" class="block mt-4 text-sm text-stone-700 dark:text-slate-300">If the button does nothing, paste it in this box instead.</label>
             <div class="mt-1.5 flex gap-2">
               <input id="voice-setup-key-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-                     class="flex-1 min-w-0 rounded-xl border-[2.5px] border-charcoalInk dark:border-parchment bg-[#FFFDF9] dark:bg-slate-900 text-charcoalInk dark:text-parchment px-3 min-h-[48px]" style="font-size:16px" />
+                     class="flex-1 min-w-0 rounded-xl border-[2.5px] border-charcoalInk dark:border-parchment bg-[#FFFDF9] dark:bg-slate-900 text-charcoalInk dark:text-parchment px-3 min-h-[48px] text-[16px]" />
               <button id="voice-setup-check-btn" type="button" class="manga-panel-sm manga-btn min-h-[48px] px-3 rounded-xl bg-saffronGold font-display text-xs font-bold uppercase tracking-wider text-charcoalInk disabled:opacity-60">
                 Check and save
               </button>
@@ -988,15 +641,72 @@
   </div>
 
   <!-- ========================================================================
+       ALL TASKS (full screen)
+       ======================================================================== -->
+  <div id="all-sheet" role="dialog" aria-modal="true" aria-labelledby="all-title" class="hidden fixed inset-0 z-[52] overflow-y-auto bg-parchment dark:bg-seaInk">
+    <div class="mx-auto w-full max-w-2xl px-4 pb-32 sheet-top">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="all-title" tabindex="-1" class="font-display text-3xl font-bold uppercase tracking-wide text-charcoalInk dark:text-parchment leading-none focus:outline-none">All tasks</h2>
+        <button id="all-close-btn" type="button" class="manga-panel-sm manga-btn min-h-[44px] px-4 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Back</button>
+      </div>
+      <p class="mt-2 text-base text-charcoalInk dark:text-slate-200">Tap a task to change it.</p>
+      <div id="all-groups"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CHANGE A TASK (full screen)
+       ======================================================================== -->
+  <div id="edit-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-heading" class="hidden fixed inset-0 z-[54] overflow-y-auto bg-parchment dark:bg-seaInk">
+    <form id="edit-form" class="mx-auto w-full max-w-md px-5 pb-32 sheet-top" novalidate>
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="edit-heading" tabindex="-1" class="font-display text-3xl font-bold uppercase tracking-wide text-charcoalInk dark:text-parchment leading-none focus:outline-none">Change task</h2>
+        <button id="edit-cancel-btn" type="button" class="manga-panel-sm manga-btn min-h-[44px] px-4 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Cancel</button>
+      </div>
+
+      <label for="edit-title" class="field-label mt-6">What needs doing</label>
+      <textarea id="edit-title" rows="3" maxlength="300" class="field resize-none"></textarea>
+      <p id="edit-error" role="alert" class="hidden mt-1.5 text-sm font-bold text-[#B42318] dark:text-red-300">Give the task a few words first.</p>
+
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <div>
+          <label for="edit-date" class="field-label">Day</label>
+          <input id="edit-date" type="date" class="field" />
+        </div>
+        <div>
+          <label for="edit-time" class="field-label">Time</label>
+          <input id="edit-time" type="time" class="field" />
+        </div>
+      </div>
+      <button id="edit-clear-when" type="button" class="hidden mt-1 min-h-[44px] text-base font-bold text-charcoalInk dark:text-parchment underline underline-offset-4">No day or time</button>
+
+      <label for="edit-note" class="field-label mt-5">Note</label>
+      <input id="edit-note" type="text" maxlength="120" autocomplete="off" class="field" />
+
+      <div class="mt-5 space-y-1">
+        <label class="tick-row"><input id="edit-urgent" type="checkbox" /><span>Urgent, keep it at the top</span></label>
+        <label class="tick-row"><input id="edit-quick" type="checkbox" /><span>Quick job, five minutes or less</span></label>
+      </div>
+
+      <button type="submit" class="mt-6 w-full manga-btn hard-shadow min-h-[56px] rounded-2xl bg-crimsonFlag border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-white">Save</button>
+
+      <div class="mt-8 pt-5 border-t-2 border-stone-300 dark:border-slate-700 grid grid-cols-2 gap-4">
+        <button id="edit-snooze-btn" type="button" class="manga-panel-sm manga-btn min-h-[52px] px-3 rounded-2xl bg-[#FFFDF9] dark:bg-slate-800 font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment"></button>
+        <button id="edit-drop-btn" type="button" class="min-h-[52px] px-3 rounded-2xl drop-btn font-display text-sm font-bold uppercase tracking-wider">Drop it</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ========================================================================
        MONTHLY BACKUP PROMPT + RESTORE CONFIRM
        ======================================================================== -->
   <div id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title"
        class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs">
     <div class="w-full max-w-sm rounded-3xl bg-parchment dark:bg-slate-900 manga-panel p-6">
       <h2 id="backup-modal-title" tabindex="-1" class="font-display text-3xl font-bold uppercase leading-none text-charcoalInk dark:text-parchment focus:outline-none">Let&rsquo;s save a backup</h2>
-      <p id="backup-modal-text" class="mt-3 text-base text-charcoalInk dark:text-slate-200 leading-relaxed">End of the month. One tap saves a copy of your tasks to your phone, then on with your day.</p>
-      <p id="backup-modal-hint" class="mt-2 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">If your phone asks, pick &ldquo;Save to Files&rdquo;.</p>
-      <button id="backup-modal-yes" type="button" class="mt-5 w-full manga-btn min-h-[56px] rounded-2xl bg-saffronGold border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-charcoalInk" style="box-shadow: 3px 3px 0 var(--shadow-ink);">
+      <p id="backup-modal-text" class="mt-3 text-base text-charcoalInk dark:text-slate-200 leading-relaxed">One tap saves a copy of your tasks to your phone, then on with your day.</p>
+      <p id="backup-modal-hint" class="mt-2 text-sm text-stone-700 dark:text-slate-300 leading-relaxed"></p>
+      <button id="backup-modal-yes" type="button" class="mt-5 w-full manga-btn hard-shadow min-h-[56px] rounded-2xl bg-saffronGold border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-charcoalInk">
         Yes, save it
       </button>
       <button id="backup-modal-later" type="button" class="mt-3 w-full min-h-[44px] rounded-2xl font-display text-sm font-bold uppercase tracking-wider text-stone-600 dark:text-slate-300">
@@ -1010,7 +720,7 @@
     <div class="w-full max-w-sm rounded-3xl bg-parchment dark:bg-slate-900 manga-panel p-6">
       <h2 id="restore-modal-title" tabindex="-1" class="font-display text-3xl font-bold uppercase leading-none text-charcoalInk dark:text-parchment focus:outline-none">Restore backup?</h2>
       <p id="restore-modal-text" class="mt-3 text-base text-charcoalInk dark:text-slate-200 leading-relaxed"></p>
-      <button id="restore-modal-yes" type="button" class="mt-5 w-full manga-btn min-h-[56px] rounded-2xl bg-crimsonFlag border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-white" style="box-shadow: 3px 3px 0 var(--shadow-ink);">
+      <button id="restore-modal-yes" type="button" class="mt-5 w-full manga-btn hard-shadow min-h-[56px] rounded-2xl bg-crimsonFlag border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-white">
         Restore
       </button>
       <button id="restore-modal-cancel" type="button" class="mt-3 w-full min-h-[44px] rounded-2xl font-display text-sm font-bold uppercase tracking-wider text-stone-600 dark:text-slate-300">
@@ -1020,7 +730,70 @@
   </div>
 
   <!-- ========================================================================
-       WEEKLY ARC CELEBRATION MODAL
+       SURVEY (a popup that asks once or twice, then one question at a time, full screen)
+       ======================================================================== -->
+  <div id="survey-invite" role="dialog" aria-modal="true" aria-labelledby="survey-invite-title"
+       class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-stone-950/60">
+    <div class="w-full max-w-sm rounded-3xl bg-parchment dark:bg-slate-900 manga-panel p-6">
+      <h2 id="survey-invite-title" tabindex="-1" class="font-display text-3xl font-bold uppercase leading-none text-charcoalInk dark:text-parchment focus:outline-none">Got a minute?</h2>
+      <p id="survey-invite-text" class="mt-3 text-base text-charcoalInk dark:text-slate-200 leading-relaxed"></p>
+      <p class="mt-2 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">Your answers stay on this phone unless you choose to send them to Josh.</p>
+      <button id="survey-invite-yes" type="button" class="mt-5 w-full manga-btn hard-shadow min-h-[56px] rounded-2xl bg-saffronGold border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-charcoalInk">
+        Yes, let&rsquo;s go
+      </button>
+      <div class="mt-3 grid grid-cols-2 gap-3">
+        <button id="survey-invite-later" type="button" class="min-h-[44px] rounded-2xl font-display text-sm font-bold uppercase tracking-wider text-stone-600 dark:text-slate-300">Later</button>
+        <button id="survey-invite-no" type="button" class="min-h-[44px] rounded-2xl font-display text-sm font-bold uppercase tracking-wider text-stone-600 dark:text-slate-300">No thanks</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="survey-sheet" role="dialog" aria-modal="true" aria-label="A few questions from Josh" class="hidden fixed inset-0 z-[54] overflow-y-auto bg-parchment dark:bg-seaInk">
+    <div class="mx-auto w-full max-w-md px-5 pb-32 sheet-top">
+      <div id="survey-top" class="flex items-center justify-between gap-3">
+        <div class="flex-1 min-w-0">
+          <p id="survey-place" class="font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment"></p>
+          <div class="survey-track" aria-hidden="true"><div id="survey-bar" class="h-full w-0 bg-saffronGold transition-all duration-300"></div></div>
+        </div>
+        <button id="survey-close-btn" type="button" class="manga-panel-sm manga-btn shrink-0 min-h-[44px] px-4 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Finish later</button>
+      </div>
+
+      <div id="survey-question" class="mt-7">
+        <h2 id="survey-ask" tabindex="-1" class="text-2xl font-bold leading-snug text-charcoalInk dark:text-parchment focus:outline-none"></h2>
+        <p id="survey-hint" class="mt-2 text-base text-stone-700 dark:text-slate-300"></p>
+        <div id="survey-choices" role="group" aria-labelledby="survey-ask" class="mt-5 space-y-3"></div>
+        <div class="mt-7 flex gap-3">
+          <button id="survey-back-btn" type="button" class="manga-panel-sm manga-btn shrink-0 min-h-[56px] px-5 rounded-2xl bg-[#FFFDF9] dark:bg-slate-800 font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Back</button>
+          <button id="survey-next-btn" type="button" class="survey-next flex-1 manga-btn hard-shadow min-h-[56px] rounded-2xl font-display text-lg font-bold uppercase tracking-wider"></button>
+        </div>
+      </div>
+
+      <div id="survey-end" class="hidden mt-7">
+        <div id="survey-review">
+          <h2 id="survey-end-title" tabindex="-1" class="font-display text-3xl font-bold uppercase leading-none text-charcoalInk dark:text-parchment focus:outline-none"></h2>
+          <p id="survey-end-text" class="mt-3 text-base text-charcoalInk dark:text-slate-200 leading-relaxed"></p>
+          <div id="survey-send-part">
+            <button id="survey-send-btn" type="button" class="mt-5 w-full manga-btn hard-shadow min-h-[56px] rounded-2xl bg-crimsonFlag border-[3px] border-charcoalInk dark:border-parchment font-display text-lg font-bold uppercase tracking-wider text-white">Send to Josh</button>
+            <h3 class="mt-8 font-display text-lg font-bold uppercase tracking-wide text-charcoalInk dark:text-parchment">Everything Josh will get</h3>
+            <p class="mt-1 text-base text-charcoalInk dark:text-slate-200">Tap an answer to change it.</p>
+            <ul id="survey-answers" class="mt-3 space-y-3"></ul>
+          </div>
+          <div class="mt-7 grid grid-cols-2 gap-4">
+            <button id="survey-end-back-btn" type="button" class="manga-panel-sm manga-btn min-h-[52px] px-3 rounded-2xl bg-[#FFFDF9] dark:bg-slate-800 font-display text-sm font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment">Back</button>
+            <button id="survey-delete-btn" type="button" class="min-h-[52px] px-3 rounded-2xl drop-btn font-display text-sm font-bold uppercase tracking-wider">Delete answers</button>
+          </div>
+        </div>
+        <div id="survey-thanks" class="hidden rounded-3xl bg-saffronGold manga-panel p-6 text-charcoalInk">
+          <h2 id="survey-thanks-title" tabindex="-1" class="font-display text-3xl font-bold uppercase leading-none focus:outline-none">Thank you</h2>
+          <p class="mt-3 text-base font-bold leading-relaxed">If it did not go through, you can send it again any time from Settings.</p>
+          <button id="survey-done-btn" type="button" class="mt-5 w-full manga-btn min-h-[56px] rounded-2xl bg-charcoalInk font-display text-lg font-bold uppercase tracking-wider text-parchment">Back to my tasks</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       DONE THIS WEEK
        ======================================================================== -->
   <div
     id="wins-modal"
@@ -1032,47 +805,41 @@
     <div class="w-full max-w-md rounded-3xl bg-parchment dark:bg-slate-900 manga-panel p-6">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <span class="font-display text-xs font-bold uppercase tracking-widest text-crimsonFlag">
-            CAPTAIN'S LOG • ARC SUMMARY
-          </span>
           <h2 id="wins-modal-title" class="font-display text-2xl font-bold uppercase text-charcoalInk dark:text-parchment">
-            Weekly Arc Wins
+            This week
           </h2>
         </div>
         <button
           id="close-wins-modal-btn"
           type="button"
-          aria-label="Close modal"
-          class="manga-panel-sm manga-btn w-8 h-8 rounded-xl bg-[#FFFDF9] dark:bg-slate-800 font-bold text-charcoalInk dark:text-parchment"
+          aria-label="Close"
+          class="manga-panel-sm manga-btn w-11 h-11 flex items-center justify-center rounded-xl bg-[#FFFDF9] dark:bg-slate-800 text-charcoalInk dark:text-parchment"
         >
-          ✕
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
         </button>
       </div>
 
-      <!-- Saffron Gold Bounty / Arc Gauge Card -->
+      <!-- How many -->
       <div class="mt-4 rounded-2xl bg-saffronGold manga-panel p-5 text-charcoalInk">
         <div class="flex items-baseline justify-between">
           <div>
             <p class="font-display text-xs uppercase tracking-widest font-bold">
-              TARGETS CLEARED THIS WEEK
+              Tasks done
             </p>
             <p id="wins-total-number" class="font-display text-5xl font-bold mt-1 leading-none">
               0
             </p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-charcoalInk text-saffronGold font-display text-xs font-bold uppercase tracking-wider">
-            UNSTOPPABLE
-          </span>
         </div>
         <p id="wins-encouragement" class="text-xs font-bold mt-3 leading-relaxed">
-          Every cleared target takes real weight off your mind. Zero guilt for anything still in the hold.
+          
         </p>
       </div>
 
-      <!-- Conquered Arc Areas -->
+      <!-- What kind -->
       <div class="mt-4">
-        <h3 class="font-display text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400 mb-2">
-          SECTORS CONQUERED
+        <h3 class="font-display text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-slate-300 mb-2">
+          What kind
         </h3>
         <div id="wins-themes-list" class="flex flex-wrap gap-1.5">
           <!-- Category badges injected here -->
@@ -1081,8 +848,8 @@
 
       <!-- Recent Wins List -->
       <div class="mt-4">
-        <h3 class="font-display text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400 mb-2">
-          RECENT CLEARED TARGETS
+        <h3 class="font-display text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-slate-300 mb-2">
+          Latest
         </h3>
         <ul id="wins-recent-list" class="max-h-40 overflow-y-auto space-y-2 pr-1">
           <!-- Completed task titles injected here -->
@@ -1094,2233 +861,11 @@
         type="button"
         class="mt-5 w-full manga-panel manga-btn py-3.5 rounded-2xl bg-crimsonFlag text-white font-display text-sm font-bold uppercase tracking-widest"
       >
-        SET SAIL • BACK TO DECK
+        Back to my tasks
       </button>
     </div>
   </div>
 
-  <!-- ========================================================================
-       APPLICATION LOGIC
-       ======================================================================== -->
-  <script>
-    /**
-     * FocusFive — "Grand Line Tactile" ADHD Task Triage Engine
-     * - Under-the-hood 3D scoring: Emotional (35%) + Urgency (40%) + Life Impact (25%)
-     * - 5-Day Anti-Stagnation Time-Decay: +8 pts/day + +30 pts threshold boost at Day 5
-     * - Clean 2-Line Cards: Zero numeric badges exposed on task cards
-     * - Log Pose Mode: Serves ONE <=5-min micro-task at a time
-     * - Continuous Pause-Tolerant Web Speech API capture
-     */
-
-    const STORAGE_KEY = 'focusfive_grandline_v1';
-    const DAY_MS = 24 * 60 * 60 * 1000;
-    // Optional BYOK Gemini key: read from localStorage only, never hard-coded (public repo).
-    const GEMINI_KEY_STORAGE = 'focusfive_gemini_key';
-    const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-    const GROQ_KEY_STORAGE = 'focusfive_groq_key';
-    const GROQ_STT_MODEL = 'whisper-large-v3-turbo';
-    const GROQ_CHAT_MODEL = 'openai/gpt-oss-20b';
-    const CONTEXT_STORAGE = 'focusfive_context';
-    const SETUP_SKIPPED_STORAGE = 'focusfive_voice_setup_skipped';
-    function lsGet(name) {
-      try { return (localStorage.getItem(name) || '').trim(); } catch (e) { return ''; }
-    }
-    function getGeminiKey() { return lsGet(GEMINI_KEY_STORAGE); }
-    function getGroqKey() { return lsGet(GROQ_KEY_STORAGE); }
-    function getUserContext() { return lsGet(CONTEXT_STORAGE); }
-
-    let appState = {
-      tasks: [],
-      completedWins: [],
-      simDayOffset: 0,
-      darkMode: false,
-      dismissedReminders: []
-    };
-
-    let hopState = {
-      active: false,
-      sessionSecondsLeft: 60 * 60,
-      sessionRunning: false,
-      sessionIntervalId: null,
-      sprintSecondsLeft: 5 * 60,
-      sprintRunning: false,
-      sprintIntervalId: null,
-      sessionWins: 0,
-      skippedIds: []
-    };
-
-    let lastUndoSnapshot = null;
-    let undoTimer = null;
-    let recognition = null;
-    let isListening = false;
-    let finalTranscriptBuffer = '';
-    let interimTranscriptBuffer = '';
-
-    // --- Virtual Time & Hidden 3D Priority Scoring ---
-    function getVirtualNowMs() {
-      return Date.now() + (appState.simDayOffset * DAY_MS);
-    }
-
-    function getDaysUnmodified(task) {
-      // Drift restarts when a snooze ends, not when it began.
-      const refTime = Math.max(task.last_interacted_at || task.created_at, task.snoozed_until || 0);
-      const elapsedMs = Math.max(0, getVirtualNowMs() - refTime);
-      return Math.floor(elapsedMs / DAY_MS);
-    }
-
-    function compute3DBaseScore(emotional, urgency, life) {
-      const e = Math.min(10, Math.max(1, Number(emotional) || 5));
-      const u = Math.min(10, Math.max(1, Number(urgency) || 5));
-      const l = Math.min(10, Math.max(1, Number(life) || 5));
-      return Math.round((e * 0.35 + u * 0.40 + l * 0.25) * 10);
-    }
-
-    // Uncapped priority: used for ordering, so old tasks don't all tie at 100.
-    function computeRawPriority(task) {
-      const days = getDaysUnmodified(task);
-      const ageBoost = days * 8;
-      const stagnationBonus = days >= 5 ? 30 : 0;
-
-      let dueBoost = 0;
-      if (task.due_datetime) {
-        const dueMs = new Date(task.due_datetime).getTime();
-        if (!isNaN(dueMs)) {
-          const hoursUntilDue = (dueMs - getVirtualNowMs()) / (1000 * 60 * 60);
-          if (hoursUntilDue <= 24) {
-            dueBoost = 15;
-          }
-        }
-      }
-
-      const base = task.base_urgency_score || compute3DBaseScore(task.emotional_score, task.urgency_score, task.life_score);
-      return Math.round(base + ageBoost + stagnationBonus + dueBoost);
-    }
-
-    // Capped 1-100 score: used for the visual tiers only.
-    function computeEffectiveUrgency(task) {
-      return Math.min(100, Math.max(1, computeRawPriority(task)));
-    }
-
-    function isSnoozed(task) {
-      return Boolean(task.snoozed_until) && task.snoozed_until > getVirtualNowMs();
-    }
-
-    function getWeekStartMs() {
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // back to Monday
-      return d.getTime();
-    }
-
-    function getThisWeekWins() {
-      const weekStart = getWeekStartMs();
-      return appState.completedWins.filter(w => w.completed_at >= weekStart);
-    }
-
-    function getRankedActiveTasks() {
-      return appState.tasks
-        .filter(task => !isSnoozed(task))
-        .map(task => ({
-          ...task,
-          daysUnmodified: getDaysUnmodified(task),
-          raw_priority: computeRawPriority(task),
-          effective_urgency_score: computeEffectiveUrgency(task)
-        }))
-        .sort((a, b) => {
-          if (b.raw_priority !== a.raw_priority) return b.raw_priority - a.raw_priority;
-          return a.created_at - b.created_at;
-        });
-    }
-
-    // Top 5 with at most MAX_DRIFTING_CARDS "DRIFTING" cards, so the deck never becomes a wall of guilt.
-    // Other drifting tasks stay held and surface one by one as these are cleared, snoozed or dropped.
-    const MAX_DRIFTING_CARDS = 2;
-    function pickTopFive(ranked) {
-      const drifting = ranked.filter(t => t.daysUnmodified >= 5);
-      const fresh = ranked.filter(t => t.daysUnmodified < 5);
-      const driftSlots = Math.max(MAX_DRIFTING_CARDS, 5 - fresh.length);
-      const chosen = new Set([...drifting.slice(0, driftSlots), ...fresh.slice(0, 5)].map(t => t.id));
-      // Genuinely urgent, non-drifting tasks stay at the very top; everything else keeps its ranked order.
-      const isHot = t => t.daysUnmodified < 5 && (t.needs_urgent_nudge || t.effective_urgency_score >= 85);
-      const picked = ranked.filter(t => chosen.has(t.id)).slice(0, 5);
-      return [...picked.filter(isHot), ...picked.filter(t => !isHot(t))];
-    }
-
-    // --- Seed Realistic Teacher Tasks ---
-    function createSeedState() {
-      const now = Date.now();
-      return {
-        tasks: [
-          {
-            id: 'tsk_seed_1',
-            title: 'Reply to Sarah’s IEP meeting time confirmation',
-            context: 'Time-sensitive • Today',
-            category: 'Communication',
-            duration_mins: 4,
-            emotional_score: 8,
-            urgency_score: 9,
-            life_score: 8,
-            base_urgency_score: compute3DBaseScore(8, 9, 8),
-            due_datetime: new Date(now + 2 * 60 * 60 * 1000).toISOString(),
-            needs_urgent_nudge: true,
-            created_at: now - (2 * 60 * 60 * 1000),
-            last_interacted_at: now - (2 * 60 * 60 * 1000)
-          },
-          {
-            id: 'tsk_seed_2',
-            title: 'Prep Year 9 English discussion prompts',
-            context: 'Before Period 5',
-            category: 'Teaching & Prep',
-            duration_mins: 20,
-            emotional_score: 6,
-            urgency_score: 8,
-            life_score: 8,
-            base_urgency_score: compute3DBaseScore(6, 8, 8),
-            due_datetime: null,
-            needs_urgent_nudge: false,
-            created_at: now - (4 * 60 * 60 * 1000),
-            last_interacted_at: now - (4 * 60 * 60 * 1000)
-          },
-          {
-            id: 'tsk_seed_3',
-            title: 'Pay overdue $18 library fine online',
-            context: 'Quick relief • 3 mins',
-            category: 'Quick Errands',
-            duration_mins: 3,
-            emotional_score: 8,
-            urgency_score: 6,
-            life_score: 6,
-            base_urgency_score: compute3DBaseScore(8, 6, 6),
-            due_datetime: null,
-            needs_urgent_nudge: false,
-            created_at: now - (5 * 60 * 60 * 1000),
-            last_interacted_at: now - (5 * 60 * 60 * 1000)
-          },
-          {
-            id: 'tsk_seed_4',
-            title: 'Submit mileage reimbursement receipt',
-            context: 'Admin • Low urgency',
-            category: 'Admin',
-            duration_mins: 5,
-            emotional_score: 2,
-            urgency_score: 3,
-            life_score: 4,
-            base_urgency_score: compute3DBaseScore(2, 3, 4),
-            due_datetime: null,
-            needs_urgent_nudge: false,
-            created_at: now - (1 * DAY_MS),
-            last_interacted_at: now - (1 * DAY_MS)
-          },
-          {
-            id: 'tsk_seed_5',
-            title: 'Order spare whiteboard markers for classroom',
-            context: 'Supplies • Whenever',
-            category: 'Admin',
-            duration_mins: 4,
-            emotional_score: 2,
-            urgency_score: 2,
-            life_score: 3,
-            base_urgency_score: compute3DBaseScore(2, 2, 3),
-            due_datetime: null,
-            needs_urgent_nudge: false,
-            created_at: now,
-            last_interacted_at: now
-          }
-        ],
-        completedWins: [
-          {
-            id: 'win_1',
-            title: 'Morning homeroom attendance submitted',
-            category: 'Admin',
-            completed_at: now - (3 * 60 * 60 * 1000)
-          },
-          {
-            id: 'win_2',
-            title: 'Sent weekly parent newsletter draft',
-            category: 'Communication',
-            completed_at: now - (1 * DAY_MS)
-          },
-          {
-            id: 'win_3',
-            title: 'Booked car service appointment',
-            category: 'Personal & Health',
-            completed_at: now - (2 * DAY_MS)
-          }
-        ],
-        simDayOffset: 0,
-        darkMode: false,
-        dismissedReminders: []
-      };
-    }
-
-    function createEmptyState() {
-      return { tasks: [], completedWins: [], simDayOffset: 0, darkMode: false, dismissedReminders: [] };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.tasks)) {
-            appState = { ...createEmptyState(), ...parsed };
-            // The drift simulator is a test tool: never carry it across reloads.
-            appState.simDayOffset = 0;
-            // Repair timestamps older builds wrote in "simulated future" time.
-            const now = Date.now();
-            appState.tasks.forEach(t => {
-              if (t.created_at > now) t.created_at = now;
-              if (t.last_interacted_at > now) t.last_interacted_at = now;
-              if (t.snoozed_until > now + 3 * DAY_MS) t.snoozed_until = now + 3 * DAY_MS;
-            });
-            appState.completedWins.forEach(w => { if (w.completed_at > now) w.completed_at = now; });
-            // Keep the wins log from growing forever: 8 weeks is plenty for the Weekly Arc.
-            appState.completedWins = appState.completedWins.filter(w => w.completed_at >= now - 56 * DAY_MS);
-            appState.dismissedReminders = appState.dismissedReminders.slice(-50);
-            return;
-          }
-        }
-      } catch (e) {}
-      // First launch: start clean. Demo tasks are opt-in from the gear menu.
-      appState = createEmptyState();
-      saveState();
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {}
-    }
-
-    // --- Theme Management (Warm Parchment vs Deep Sea Ink) ---
-    function applyTheme() {
-      const htmlEl = document.documentElement;
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (appState.darkMode) {
-        htmlEl.classList.add('dark');
-        if (metaTheme) metaTheme.setAttribute('content', '#111827');
-      } else {
-        htmlEl.classList.remove('dark');
-        if (metaTheme) metaTheme.setAttribute('content', '#F7F2E7');
-      }
-    }
-
-    // --- Visual Tier Evaluator (Zero Numeric Scores Shown on Cards) ---
-    function getCardVisualTier(task) {
-      if (task.daysUnmodified >= 5) {
-        return 'aged'; // Tier 2: Warm amber tint + DRIFTING 5D • ACT OR DROP stamp + inline Snooze/Drop
-      }
-      if (task.effective_urgency_score >= 85 || task.needs_urgent_nudge) {
-        return 'critical'; // Tier 1: Thick 6px Crimson Flag left bar + bold ink framing
-      }
-      return 'standard'; // Tier 3: Crisp cream card with 2.5px Charcoal Ink border
-    }
-
-    function formatTaskContextLine(task) {
-      if (task.due_datetime) {
-        const d = new Date(task.due_datetime);
-        if (!isNaN(d.getTime())) {
-          const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-          const baseCtx = task.context ? `${task.context} • ` : '';
-          return `${baseCtx}Due ${timeStr}`;
-        }
-      }
-      return task.context || 'Voice capture';
-    }
-
-    // --- Front-of-Mind Reminder Evaluator ---
-    function evaluateReminders(topFive) {
-      const banner = document.getElementById('reminder-banner');
-      const titleEl = document.getElementById('reminder-banner-title');
-      const bodyEl = document.getElementById('reminder-banner-body');
-
-      const agedSurfaced = topFive.find(
-        t => t.daysUnmodified >= 5 && !appState.dismissedReminders.includes(`aged_${t.id}_${t.daysUnmodified}`)
-      );
-
-      if (agedSurfaced) {
-        banner.dataset.reminderKey = `aged_${agedSurfaced.id}_${agedSurfaced.daysUnmodified}`;
-        titleEl.textContent = 'DRIFTING 5D • ACT OR DROP';
-        bodyEl.textContent = `"${agedSurfaced.title}" has been drifting for ${agedSurfaced.daysUnmodified} days. Knock it out, snooze 3d, or drop it guilt-free.`;
-        banner.classList.remove('hidden');
-        return;
-      }
-
-      const virtualNow = getVirtualNowMs();
-      const upcomingTimed = topFive.find(t => {
-        if (!t.due_datetime) return false;
-        const dueMs = new Date(t.due_datetime).getTime();
-        const diffHrs = (dueMs - virtualNow) / (1000 * 60 * 60);
-        return diffHrs > -2 && diffHrs <= 3 && !appState.dismissedReminders.includes(`due_${t.id}`);
-      });
-
-      if (upcomingTimed) {
-        const d = new Date(upcomingTimed.due_datetime);
-        const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        banner.dataset.reminderKey = `due_${upcomingTimed.id}`;
-        titleEl.textContent = `COMING UP AT ${timeStr}`;
-        bodyEl.textContent = `"${upcomingTimed.title}" is locked on your radar so it doesn't slip between bells.`;
-        banner.classList.remove('hidden');
-        return;
-      }
-
-      banner.classList.add('hidden');
-    }
-
-    // --- Main Render Loop ---
-    function renderApp() {
-      applyTheme();
-
-      const ranked = getRankedActiveTasks();
-      const topFive = pickTopFive(ranked);
-
-      const listEl = document.getElementById('top-five-list');
-      const subheaderEl = document.getElementById('top-five-subheader');
-      const emptyEl = document.getElementById('empty-state');
-      const hopStage = document.getElementById('hop-stage');
-      const hopBtn = document.getElementById('toggle-hop-btn');
-      const hopBtnLabel = document.getElementById('hop-btn-label');
-      const winsPill = document.getElementById('wins-count-pill');
-      const arcBar = document.getElementById('header-arc-bar');
-      const simBadge = document.getElementById('sim-day-badge');
-
-      const totalWins = getThisWeekWins().length;
-      winsPill.textContent = totalWins;
-      // Fill Saffron Gold Weekly Arc gauge smoothly (caps at 100% around 10 weekly wins)
-      const arcPercent = totalWins === 0 ? 0 : Math.min(100, Math.max(12, totalWins * 10));
-      arcBar.style.width = `${arcPercent}%`;
-
-      if (appState.simDayOffset > 0) {
-        simBadge.textContent = `+${appState.simDayOffset}D`;
-        simBadge.classList.remove('hidden');
-      } else {
-        simBadge.classList.add('hidden');
-      }
-
-      // Log Pose Mode: Completely hide 5-task list and serve ONE <=5 min micro-task
-      if (hopState.active) {
-        listEl.classList.add('hidden');
-        subheaderEl.classList.add('hidden');
-        emptyEl.classList.add('hidden');
-        document.getElementById('reminder-banner').classList.add('hidden');
-        hopStage.classList.remove('hidden');
-
-        hopBtn.classList.remove('bg-parchment', 'dark:bg-slate-800', 'text-charcoalInk', 'dark:text-parchment');
-        hopBtn.classList.add('bg-saffronGold', 'text-charcoalInk');
-        hopBtnLabel.textContent = 'EXIT POSE';
-
-        renderLogPoseCard(ranked);
-        return;
-      }
-
-      // Standard Top-5 Deck View
-      hopStage.classList.add('hidden');
-      subheaderEl.classList.remove('hidden');
-      hopBtn.classList.add('bg-parchment', 'dark:bg-slate-800', 'text-charcoalInk', 'dark:text-parchment');
-      hopBtn.classList.remove('bg-saffronGold');
-      hopBtnLabel.textContent = 'LOG POSE';
-
-      evaluateReminders(topFive);
-
-      if (topFive.length === 0) {
-        listEl.innerHTML = '';
-        listEl.classList.add('hidden');
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      listEl.classList.remove('hidden');
-      listEl.innerHTML = '';
-
-      topFive.forEach((task, index) => {
-        const tier = getCardVisualTier(task);
-        const li = document.createElement('li');
-        li.dataset.taskId = task.id;
-        li.style.animationDelay = `${index * 40}ms`;
-
-        let tierClasses = 'bg-[#FFFDF9] dark:bg-slate-800';
-        if (tier === 'critical') {
-          tierClasses = 'bg-[#FFFDF9] dark:bg-slate-800 tier-critical';
-        } else if (tier === 'aged') {
-          tierClasses = 'tier-aged';
-        }
-
-        li.className = `task-card-enter relative rounded-2xl manga-panel ${tierClasses} px-4 py-3.5 flex items-center justify-between gap-3.5 overflow-hidden`;
-
-        // 1. Large Tactile Checkbox
-        const checkBtn = document.createElement('button');
-        checkBtn.type = 'button';
-        checkBtn.ariaLabel = `Clear target: ${task.title}`;
-        checkBtn.className = 'w-8 h-8 rounded-xl border-[2.5px] border-charcoalInk dark:border-parchment bg-parchment dark:bg-slate-900 hover:bg-saffronGold dark:hover:bg-saffronGold flex items-center justify-center shrink-0 transition-colors focus:outline-none';
-        checkBtn.innerHTML = `
-          <svg class="w-4 h-4 text-charcoalInk opacity-0 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        `;
-        checkBtn.addEventListener('click', () => handleCompleteTask(task.id, li, checkBtn));
-
-        // 2. Clean 2-Line Center Column: Bold Actionable Task Title + 1-Line Context (Zero Numeric Badges)
-        const contentDiv = document.createElement('div');
-        contentDiv.className = 'flex-1 min-w-0';
-
-        const titleEl = document.createElement('p');
-        titleEl.className = 'text-base sm:text-[17px] font-bold text-charcoalInk dark:text-parchment leading-snug break-words';
-        titleEl.textContent = task.title;
-
-        contentDiv.appendChild(titleEl);
-
-        if (tier === 'aged') {
-          // Tier 2 Aged 5+ Days: Single 'DRIFTING 5D • ACT OR DROP' stamp chip + inline 'Snooze 3d' / 'Drop' buttons
-          const agedBar = document.createElement('div');
-          agedBar.className = 'mt-1.5 flex flex-wrap items-center gap-2';
-
-          const stampChip = document.createElement('span');
-          stampChip.className = 'inline-block px-2 py-0.5 rounded bg-charcoalInk text-saffronGold font-display text-[11px] font-bold uppercase tracking-wider';
-          stampChip.textContent = `DRIFTING ${task.daysUnmodified}D • ACT OR DROP`;
-
-          const snoozeInlineBtn = document.createElement('button');
-          snoozeInlineBtn.type = 'button';
-          snoozeInlineBtn.className = 'px-2 py-0.5 rounded-lg bg-[#FFFDF9] dark:bg-slate-800 border-[1.5px] border-charcoalInk dark:border-parchment font-display text-[11px] font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment hover:bg-saffronGold hover:text-charcoalInk transition';
-          snoozeInlineBtn.textContent = 'Snooze 3d';
-          snoozeInlineBtn.addEventListener('click', () => handleSnoozeTask(task.id));
-
-          const dropInlineBtn = document.createElement('button');
-          dropInlineBtn.type = 'button';
-          dropInlineBtn.className = 'px-2 py-0.5 rounded-lg bg-crimsonFlag text-white border-[1.5px] border-charcoalInk font-display text-[11px] font-bold uppercase tracking-wider hover:bg-red-700 transition';
-          dropInlineBtn.textContent = 'Drop';
-          dropInlineBtn.addEventListener('click', () => handleDropTask(task.id));
-
-          agedBar.appendChild(stampChip);
-          agedBar.appendChild(snoozeInlineBtn);
-          agedBar.appendChild(dropInlineBtn);
-          contentDiv.appendChild(agedBar);
-        } else {
-          // Tier 1 & Tier 3: Clean 1-line muted context chip only
-          const ctxEl = document.createElement('p');
-          ctxEl.className = tier === 'critical'
-            ? 'mt-0.5 text-xs font-bold text-crimsonFlag dark:text-red-400 truncate'
-            : 'mt-0.5 text-xs font-bold text-stone-500 dark:text-slate-400 truncate';
-          ctxEl.textContent = formatTaskContextLine(task);
-          contentDiv.appendChild(ctxEl);
-        }
-
-        li.appendChild(checkBtn);
-        li.appendChild(contentDiv);
-        listEl.appendChild(li);
-      });
-    }
-
-    // --- Log Pose Mode (Hour of Power — Single <=5 Min Target) ---
-    function getQuickMicroTasks(rankedTasks) {
-      const quickAll = rankedTasks.filter(t => (t.duration_mins || 10) <= 5);
-      if (quickAll.length === 0) return [];
-      const unskipped = quickAll.filter(t => !hopState.skippedIds.includes(t.id));
-      if (unskipped.length > 0) return unskipped;
-      hopState.skippedIds = [];
-      return quickAll;
-    }
-
-    function renderLogPoseCard(rankedTasks) {
-      const activeCard = document.getElementById('hop-active-card');
-      const emptyCard = document.getElementById('hop-empty-card');
-      document.getElementById('hop-session-wins').textContent = hopState.sessionWins;
-
-      const candidates = getQuickMicroTasks(rankedTasks);
-      if (candidates.length === 0) {
-        activeCard.classList.add('hidden');
-        emptyCard.classList.remove('hidden');
-        return;
-      }
-
-      emptyCard.classList.add('hidden');
-      activeCard.classList.remove('hidden');
-
-      const currentTask = candidates[0];
-      activeCard.dataset.taskId = currentTask.id;
-      document.getElementById('hop-task-title').textContent = currentTask.title;
-      document.getElementById('hop-task-context').textContent = formatTaskContextLine(currentTask);
-    }
-
-    function updateHopTimersUI() {
-      const sMins = Math.floor(hopState.sessionSecondsLeft / 60);
-      const sSecs = hopState.sessionSecondsLeft % 60;
-      document.getElementById('hop-session-clock').textContent =
-        `${String(sMins).padStart(2, '0')}:${String(sSecs).padStart(2, '0')}`;
-      document.getElementById('hop-timer-toggle-btn').textContent = hopState.sessionRunning ? 'PAUSE' : 'START';
-
-      const mMins = Math.floor(hopState.sprintSecondsLeft / 60);
-      const mSecs = hopState.sprintSecondsLeft % 60;
-      document.getElementById('hop-sprint-clock').textContent =
-        `${mMins}:${String(mSecs).padStart(2, '0')}`;
-
-      const circle = document.getElementById('hop-sprint-ring-circle');
-      if (circle) {
-        const circumference = 238.76;
-        const progress = hopState.sprintSecondsLeft / (5 * 60);
-        circle.style.strokeDashoffset = String(circumference * (1 - progress));
-      }
-    }
-
-    function toggleHopSessionTimer(forceStart = false) {
-      if (hopState.sessionRunning && !forceStart) {
-        hopState.sessionRunning = false;
-        clearInterval(hopState.sessionIntervalId);
-        hopState.sessionIntervalId = null;
-        updateHopTimersUI();
-        return;
-      }
-      if (!hopState.sessionRunning) {
-        hopState.sessionRunning = true;
-        hopState.sessionIntervalId = setInterval(() => {
-          if (hopState.sessionSecondsLeft > 0) {
-            hopState.sessionSecondsLeft--;
-            updateHopTimersUI();
-          } else {
-            hopState.sessionRunning = false;
-            clearInterval(hopState.sessionIntervalId);
-            hopState.sessionIntervalId = null;
-            playTaikoDonSound();
-            updateHopTimersUI();
-          }
-        }, 1000);
-        updateHopTimersUI();
-      }
-    }
-
-    function resetHopSprintRing(autoStart = false) {
-      if (hopState.sprintIntervalId) {
-        clearInterval(hopState.sprintIntervalId);
-        hopState.sprintIntervalId = null;
-      }
-      hopState.sprintSecondsLeft = 5 * 60;
-      hopState.sprintRunning = false;
-
-      if (autoStart) {
-        hopState.sprintRunning = true;
-        hopState.sprintIntervalId = setInterval(() => {
-          if (hopState.sprintSecondsLeft > 0) {
-            hopState.sprintSecondsLeft--;
-            updateHopTimersUI();
-          } else {
-            hopState.sprintRunning = false;
-            clearInterval(hopState.sprintIntervalId);
-            hopState.sprintIntervalId = null;
-            playTaikoDonSound();
-          }
-        }, 1000);
-      }
-      updateHopTimersUI();
-    }
-
-    function spinCompassNeedle() {
-      const needle = document.getElementById('hop-compass-needle');
-      if (!needle) return;
-      needle.classList.remove('seeking');
-      void needle.offsetWidth;
-      needle.classList.add('seeking');
-    }
-
-    function handleHopCompleteCurrent() {
-      const card = document.getElementById('hop-active-card');
-      if (card.dataset.clearing === '1') return;
-      const taskId = card.dataset.taskId;
-      const idx = appState.tasks.findIndex(t => t.id === taskId);
-      if (idx === -1) return;
-
-      card.dataset.clearing = '1';
-      saveUndoSnapshot('DON!! TARGET CLEARED');
-      slamInkStampOnElement(card);
-      triggerDonMicroShake();
-      playTaikoDonSound();
-      spinCompassNeedle();
-
-      const completedTask = appState.tasks[idx];
-      appState.completedWins.unshift({
-        id: 'win_' + Date.now(),
-        title: completedTask.title,
-        category: completedTask.category || 'Log Pose Sprint',
-        completed_at: Date.now()
-      });
-
-      hopState.sessionWins += 1;
-
-      if (!hopState.sessionRunning) {
-        toggleHopSessionTimer(true);
-      }
-
-      setTimeout(() => {
-        delete card.dataset.clearing;
-        const stamp = card.querySelector('.cleared-ink-stamp');
-        if (stamp) stamp.remove();
-        appState.tasks = appState.tasks.filter(t => t.id !== taskId);
-        resetHopSprintRing(true);
-        saveState();
-        renderApp();
-      }, 360);
-    }
-
-    function handleHopSkipCurrent() {
-      const card = document.getElementById('hop-active-card');
-      const taskId = card.dataset.taskId;
-      if (taskId && !hopState.skippedIds.includes(taskId)) {
-        hopState.skippedIds.push(taskId);
-      }
-      spinCompassNeedle();
-      resetHopSprintRing(hopState.sessionRunning);
-      renderApp();
-    }
-
-    // --- Heavy Crimson "CLEARED" Ink-Stamp Slam + Micro-Shake + Taiko Sound ---
-    function slamInkStampOnElement(containerEl) {
-      const existing = containerEl.querySelector('.cleared-ink-stamp');
-      if (existing) existing.remove();
-
-      const stamp = document.createElement('div');
-      stamp.className = 'cleared-ink-stamp text-xl sm:text-2xl';
-      stamp.innerHTML = `CLEARED <span class="text-xs tracking-normal ml-1">DON!!</span>`;
-      containerEl.appendChild(stamp);
-    }
-
-    function triggerDonMicroShake() {
-      const stage = document.getElementById('main-stage');
-      if (!stage) return;
-      stage.classList.remove('don-shake');
-      void stage.offsetWidth;
-      stage.classList.add('don-shake');
-    }
-
-    let sharedAudioCtx = null;
-    function getAudioCtx() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
-      if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
-      return sharedAudioCtx;
-    }
-
-    function playTaikoDonSound() {
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-
-        // 1. Deep Percussive Taiko Drum "DON!!" Thump
-        const drumOsc = ctx.createOscillator();
-        const drumGain = ctx.createGain();
-        drumOsc.type = 'triangle';
-        drumOsc.frequency.setValueAtTime(155, now);
-        drumOsc.frequency.exponentialRampToValueAtTime(46, now + 0.16);
-
-        drumGain.gain.setValueAtTime(0.001, now);
-        drumGain.gain.linearRampToValueAtTime(0.28, now + 0.012);
-        drumGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-
-        drumOsc.connect(drumGain);
-        drumGain.connect(ctx.destination);
-        drumOsc.start(now);
-        drumOsc.stop(now + 0.34);
-
-        // 2. Crisp Brass/Chime Accent
-        [587.33, 880].forEach((freq, i) => {
-          const chimeOsc = ctx.createOscillator();
-          const chimeGain = ctx.createGain();
-          chimeOsc.type = 'sine';
-          chimeOsc.frequency.setValueAtTime(freq, now + 0.04 + i * 0.05);
-          chimeGain.gain.setValueAtTime(0.001, now + 0.04 + i * 0.05);
-          chimeGain.gain.exponentialRampToValueAtTime(0.055, now + 0.06 + i * 0.05);
-          chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34 + i * 0.05);
-
-          chimeOsc.connect(chimeGain);
-          chimeGain.connect(ctx.destination);
-          chimeOsc.start(now + 0.04 + i * 0.05);
-          chimeOsc.stop(now + 0.36 + i * 0.05);
-        });
-      } catch (e) {}
-    }
-
-    // --- Task Actions: Complete, Snooze, Drop, Undo ---
-    function saveUndoSnapshot(label) {
-      lastUndoSnapshot = {
-        tasks: JSON.parse(JSON.stringify(appState.tasks)),
-        completedWins: JSON.parse(JSON.stringify(appState.completedWins))
-      };
-      showUndoToast(label);
-    }
-
-    function showUndoToast(message) {
-      const toast = document.getElementById('undo-toast');
-      const msgEl = document.getElementById('undo-toast-msg');
-      msgEl.textContent = message;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-
-      if (undoTimer) clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-        lastUndoSnapshot = null;
-      }, 5000);
-    }
-
-    function handleUndo() {
-      if (!lastUndoSnapshot) return;
-      appState.tasks = lastUndoSnapshot.tasks;
-      appState.completedWins = lastUndoSnapshot.completedWins;
-      lastUndoSnapshot = null;
-      if (undoTimer) clearTimeout(undoTimer);
-      const toast = document.getElementById('undo-toast');
-      toast.classList.add('hidden');
-      toast.classList.remove('flex');
-      saveState();
-      renderApp();
-    }
-
-    function handleCompleteTask(taskId, cardEl, checkBtn) {
-      if (cardEl.dataset.clearing === '1') return;
-      const idx = appState.tasks.findIndex(t => t.id === taskId);
-      if (idx === -1) return;
-      cardEl.dataset.clearing = '1';
-
-      saveUndoSnapshot('DON!! TARGET CLEARED');
-
-      // Fill checkbox in Saffron Gold, slam Crimson CLEARED stamp, trigger shake + Taiko DON!!
-      checkBtn.classList.add('bg-saffronGold');
-      const svg = checkBtn.querySelector('svg');
-      if (svg) svg.classList.remove('opacity-0');
-
-      slamInkStampOnElement(cardEl);
-      triggerDonMicroShake();
-      playTaikoDonSound();
-
-      const completedTask = appState.tasks[idx];
-      appState.completedWins.unshift({
-        id: 'win_' + Date.now(),
-        title: completedTask.title,
-        category: completedTask.category || 'General Focus',
-        completed_at: Date.now()
-      });
-
-      setTimeout(() => {
-        cardEl.classList.add('task-card-exit');
-      }, 280);
-
-      setTimeout(() => {
-        appState.tasks = appState.tasks.filter(t => t.id !== taskId);
-        saveState();
-        renderApp();
-      }, 520);
-    }
-
-    function handleSnoozeTask(taskId) {
-      const task = appState.tasks.find(t => t.id === taskId);
-      if (!task) return;
-
-      saveUndoSnapshot('SNOOZED 3 DAYS • HELD SAFELY');
-      // Hide the task for 3 days, then let it come back with its original priority and context.
-      task.last_interacted_at = getVirtualNowMs();
-      task.snoozed_until = getVirtualNowMs() + 3 * DAY_MS;
-      saveState();
-      renderApp();
-    }
-
-    function handleDropTask(taskId) {
-      const exists = appState.tasks.some(t => t.id === taskId);
-      if (!exists) return;
-
-      saveUndoSnapshot('DROPPED CLEANLY • ZERO GUILT');
-      appState.tasks = appState.tasks.filter(t => t.id !== taskId);
-      saveState();
-      renderApp();
-    }
-
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    // --- AI Brain-Dump Triage (Gemini API + Offline Deterministic Fallback) ---
-    // =====================================================================
-    // SMART VOICE: record audio -> AI splits and scores tasks.
-    // Main: Google Gemini (hears the audio directly). Backup: Groq (Whisper + chat).
-    // Last resort: on-device parser. Keys live only in this browser's localStorage.
-    // =====================================================================
-    const TASK_ITEM_SCHEMA = {
-      type: "OBJECT",
-      properties: {
-        title: { type: "STRING" },
-        context: { type: "STRING" },
-        category: { type: "STRING" },
-        duration_mins: { type: "NUMBER" },
-        emotional_score: { type: "NUMBER" },
-        urgency_score: { type: "NUMBER" },
-        life_score: { type: "NUMBER" },
-        due_datetime: { type: "STRING", nullable: true },
-        needs_urgent_nudge: { type: "BOOLEAN" }
-      },
-      required: ["title", "context", "category", "duration_mins", "emotional_score", "urgency_score", "life_score", "needs_urgent_nudge"]
-    };
-
-    function buildTriageInstruction() {
-      const now = new Date();
-      const offMin = -now.getTimezoneOffset();
-      const sign = offMin >= 0 ? '+' : '-';
-      const pad = n => String(Math.floor(Math.abs(n))).padStart(2, '0');
-      const offset = `${sign}${pad(offMin / 60)}:${pad(offMin % 60)}`;
-      const localNow = now.toLocaleString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-      const about = getUserContext();
-
-      return `You sort a busy school teacher's spoken or typed brain-dump into a to-do list. He has ADHD, so tasks must be small, concrete and ready to act on.
-
-Right now it is ${localNow} (UTC${offset}).
-${about ? `\nWhat he has told you about his day and the words he uses:\n"""${about.slice(0, 1200)}"""\n` : ''}
-How to split:
-- Make a separate task whenever the person, the action or the time is different. "Interview Joe and Teddy, then ring both sets of parents" is four tasks.
-- Keep it as one task when it is a single action. "Buy milk, bread and eggs" is one task. "Email Sarah and Mark about the trip" is one task.
-- Ignore filler, false starts and anything that is not something to do. If there is nothing to do, return an empty list.
-- Never invent tasks, names or times that were not said.
-
-For each task:
-- title: starts with a verb, at most 9 words, keeps the names that were said.
-- context: at most 5 words on why or when (for example "Before Period 4" or "Parent waiting").
-- category: one of Student Support, Communication, Teaching & Prep, Admin, Quick Errands, Personal & Health.
-- duration_mins: a realistic whole number. Quick calls, texts, emails and forms are 2 to 5.
-- emotional_score 1-10: how much dread, tension or guilt clearing it removes.
-- urgency_score 1-10: how soon it must happen. Judge each task on its own, from what was said about that task and how it was said.
-- life_score 1-10: effect on student safety, health, family, money or core teaching duties.
-- needs_urgent_nudge: true only if it must happen today or someone is waiting on it.
-- due_datetime: only if a time or day was said. Write it as ISO 8601 with the offset ${offset}, worked out from the time above. Otherwise null.`;
-    }
-
-    // Each AI call resolves to { ok: true, tasks } or { ok: false, reason }.
-    // reason: 'auth' (key rejected), 'limit' (free quota), 'network', or 'bad' (unusable reply).
-    function failReason(status) {
-      if (status === 429) return 'limit';
-      if (status === 400 || status === 401 || status === 403) return 'auth';
-      return 'network';
-    }
-
-    async function fetchWithTimeout(url, options, ms) {
-      const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(), ms);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(id);
-      }
-    }
-
-    function cleanAiTasks(list) {
-      if (!Array.isArray(list)) return null;
-      return list
-        .filter(t => t && typeof t.title === 'string' && t.title.trim())
-        .map(t => {
-          const due = t.due_datetime && !isNaN(new Date(t.due_datetime).getTime()) ? new Date(t.due_datetime).toISOString() : null;
-          return { ...t, title: t.title.trim().slice(0, 120), context: String(t.context || '').slice(0, 60), due_datetime: due };
-        });
-    }
-
-    async function callGemini(parts) {
-      const key = getGeminiKey();
-      if (!key) return { ok: false, reason: 'nokey' };
-      const payload = {
-        contents: [{ parts }],
-        systemInstruction: { parts: [{ text: buildTriageInstruction() }] },
-        generationConfig: { responseMimeType: "application/json", responseSchema: { type: "ARRAY", items: TASK_ITEM_SCHEMA } }
-      };
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const response = await fetchWithTimeout(
-            `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-            { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(payload) },
-            45000
-          );
-          if (!response.ok) {
-            if (response.status >= 500 && attempt === 0) { await new Promise(r => setTimeout(r, 1200)); continue; }
-            return { ok: false, reason: failReason(response.status) };
-          }
-          const result = await response.json();
-          const rawText = result?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-          const tasks = cleanAiTasks(JSON.parse(rawText));
-          return tasks ? { ok: true, tasks } : { ok: false, reason: 'bad' };
-        } catch (err) {
-          if (err instanceof SyntaxError) return { ok: false, reason: 'bad' };
-          if (attempt === 1) return { ok: false, reason: 'network' };
-        }
-      }
-      return { ok: false, reason: 'network' };
-    }
-
-    async function callGroqTranscribe(audioBlob) {
-      const key = getGroqKey();
-      if (!key) return { ok: false, reason: 'nokey' };
-      try {
-        const ext = /wav/.test(audioBlob.type) ? 'wav' : /mp4|m4a|aac/.test(audioBlob.type) ? 'm4a' : /ogg/.test(audioBlob.type) ? 'ogg' : 'webm';
-        const form = new FormData();
-        form.append('file', audioBlob, `voice-note.${ext}`);
-        form.append('model', GROQ_STT_MODEL);
-        form.append('response_format', 'json');
-        const response = await fetchWithTimeout('https://api.groq.com/openai/v1/audio/transcriptions',
-          { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form }, 45000);
-        if (!response.ok) return { ok: false, reason: failReason(response.status) };
-        const result = await response.json();
-        return { ok: true, text: String(result.text || '').trim() };
-      } catch (err) {
-        return { ok: false, reason: 'network' };
-      }
-    }
-
-    async function callGroqChat(text) {
-      const key = getGroqKey();
-      if (!key) return { ok: false, reason: 'nokey' };
-      try {
-        const response = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-          body: JSON.stringify({
-            model: GROQ_CHAT_MODEL,
-            response_format: { type: 'json_object' },
-            messages: [
-              { role: 'system', content: buildTriageInstruction() + '\n\nReply with JSON only, shaped as {"tasks": [ ... ]}, each task using exactly the field names above.' },
-              { role: 'user', content: text }
-            ]
-          })
-        }, 30000);
-        if (!response.ok) return { ok: false, reason: failReason(response.status) };
-        const result = await response.json();
-        const parsed = JSON.parse(result?.choices?.[0]?.message?.content || '');
-        const tasks = cleanAiTasks(parsed.tasks);
-        return tasks ? { ok: true, tasks } : { ok: false, reason: 'bad' };
-      } catch (err) {
-        return { ok: false, reason: err instanceof SyntaxError ? 'bad' : 'network' };
-      }
-    }
-
-    // Typed dumps: Gemini -> Groq -> on-device parser. Always returns a task list.
-    async function sortText(text) {
-      if (navigator.onLine !== false) {
-        const viaGemini = await callGemini([{ text }]);
-        if (viaGemini.ok) return viaGemini.tasks;
-        const viaGroq = await callGroqChat(text);
-        if (viaGroq.ok) return viaGroq.tasks;
-      }
-      return fallbackDeterministicParser(text);
-    }
-
-    // Voice notes: Gemini hears the audio -> Groq transcribes then sorts.
-    // Resolves to { tasks } or { queued: reason } when nothing could reach an AI.
-    async function sortAudio(audioBlob) {
-      let worstReason = 'network';
-      if (getGeminiKey()) {
-        const base64 = await blobToBase64(audioBlob);
-        const mimeType = (audioBlob.type || 'audio/wav').split(';')[0];
-        const viaGemini = await callGemini([{ inlineData: { mimeType, data: base64 } }, { text: 'Sort this voice note into tasks.' }]);
-        if (viaGemini.ok) return { tasks: viaGemini.tasks };
-        worstReason = viaGemini.reason;
-      }
-      if (getGroqKey()) {
-        const heard = await callGroqTranscribe(audioBlob);
-        if (heard.ok) {
-          if (!heard.text) return { tasks: [] };
-          const viaGroq = await callGroqChat(heard.text);
-          return { tasks: viaGroq.ok ? viaGroq.tasks : fallbackDeterministicParser(heard.text) };
-        }
-        if (worstReason === 'network' || worstReason === 'nokey') worstReason = heard.reason;
-      }
-      return { queued: worstReason };
-    }
-
-    function addExtractedTasks(extractedTasks) {
-      const createdAt = Date.now();
-      extractedTasks.forEach((item, index) => {
-        const eScore = Math.min(10, Math.max(1, Number(item.emotional_score) || 5));
-        const uScore = Math.min(10, Math.max(1, Number(item.urgency_score) || 5));
-        const lScore = Math.min(10, Math.max(1, Number(item.life_score) || 5));
-        appState.tasks.push({
-          id: `tsk_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`,
-          title: item.title,
-          context: item.context || 'Voice capture',
-          category: item.category || 'General Focus',
-          duration_mins: Math.max(1, Math.round(Number(item.duration_mins)) || 10),
-          emotional_score: eScore,
-          urgency_score: uScore,
-          life_score: lScore,
-          base_urgency_score: compute3DBaseScore(eScore, uScore, lScore),
-          due_datetime: item.due_datetime || null,
-          needs_urgent_nudge: Boolean(item.needs_urgent_nudge),
-          created_at: createdAt,
-          last_interacted_at: createdAt
-        });
-      });
-      saveState();
-      renderApp();
-    }
-
-    function setSortingPill(on) {
-      document.getElementById('ai-status-pill').classList.toggle('hidden', !on);
-    }
-
-    async function processBrainDump(transcript) {
-      const cleaned = (transcript || '').trim();
-      if (!cleaned) return;
-      setSortingPill(true);
-      let tasks;
-      try {
-        tasks = await sortText(cleaned);
-      } catch (err) {
-        tasks = fallbackDeterministicParser(cleaned);
-      }
-      setSortingPill(false);
-      addExtractedTasks(tasks);
-    }
-
-    // --- Short on-screen messages ---
-    let noticeTimer = null;
-    function showNotice(message) {
-      const el = document.getElementById('notice-toast');
-      el.textContent = message;
-      el.classList.remove('hidden');
-      if (noticeTimer) clearTimeout(noticeTimer);
-      noticeTimer = setTimeout(() => el.classList.add('hidden'), 5200);
-    }
-
-    // --- Audio helpers ---
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    // Convert whatever the phone recorded (mp4 on iPhone, webm on Android) to small 16 kHz mono WAV,
-    // which every provider accepts. Resolves to null if the browser cannot convert it.
-    async function toSpeechWav(blob) {
-      try {
-        const ctx = getAudioCtx();
-        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-        if (!ctx || !OfflineCtx) return null;
-        const encoded = await blob.arrayBuffer();
-        const decoded = await new Promise((resolve, reject) => ctx.decodeAudioData(encoded, resolve, reject));
-        const RATE = 16000;
-        const offline = new OfflineCtx(1, Math.max(1, Math.ceil(decoded.duration * RATE)), RATE);
-        const source = offline.createBufferSource();
-        source.buffer = decoded;
-        source.connect(offline.destination);
-        source.start();
-        const rendered = await offline.startRendering();
-        const samples = rendered.getChannelData(0);
-        const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
-        const writeText = (at, s) => { for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i)); };
-        writeText(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); writeText(8, 'WAVE');
-        writeText(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-        view.setUint32(24, RATE, true); view.setUint32(28, RATE * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-        writeText(36, 'data'); view.setUint32(40, samples.length * 2, true);
-        for (let i = 0; i < samples.length; i++) {
-          const s = Math.max(-1, Math.min(1, samples[i]));
-          view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-        }
-        return new Blob([view], { type: 'audio/wav' });
-      } catch (err) {
-        return null;
-      }
-    }
-
-    // --- Voice notes waiting for signal (kept on this device in IndexedDB) ---
-    function openVoiceDb() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open('focusfive_voice', 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('pending', { keyPath: 'id' });
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function voiceStore(mode, work) {
-      const db = await openVoiceDb();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction('pending', mode);
-        const req = work(tx.objectStore('pending'));
-        tx.oncomplete = () => { db.close(); resolve(req && req.result); };
-        tx.onerror = () => { db.close(); reject(tx.error); };
-      });
-    }
-    const PENDING_MESSAGES = {
-      network: 'Voice note saved. It will be sorted when you are back online.',
-      limit: 'Voice note saved. Today’s free limit is used up, so it will be sorted later.',
-      auth: 'Voice note saved, but your voice key is not working. Open Settings to fix it.',
-      bad: 'Voice note saved. Sorting did not work that time.'
-    };
-    let pendingBusy = false;
-
-    async function refreshPendingStrip(reason) {
-      const strip = document.getElementById('voice-pending-strip');
-      let count = 0;
-      try { count = (await voiceStore('readonly', s => s.getAllKeys())).length; } catch (e) {}
-      if (count === 0) { strip.classList.add('hidden'); return; }
-      if (reason) strip.dataset.reason = reason;
-      document.getElementById('voice-pending-text').textContent = PENDING_MESSAGES[strip.dataset.reason] || PENDING_MESSAGES.network;
-      strip.classList.remove('hidden');
-    }
-
-    async function queueVoiceNote(blob, reason) {
-      try {
-        await voiceStore('readwrite', s => s.put({ id: Date.now(), blob, type: blob.type }));
-        await refreshPendingStrip(reason);
-      } catch (err) {
-        showNotice('Could not save that voice note. Please try again or type it.');
-      }
-    }
-
-    async function retryPendingVoiceNotes() {
-      if (pendingBusy || navigator.onLine === false || !(getGeminiKey() || getGroqKey())) return;
-      pendingBusy = true;
-      try {
-        const notes = await voiceStore('readonly', s => s.getAll());
-        for (const note of notes || []) {
-          setSortingPill(true);
-          const result = await sortAudio(note.blob);
-          setSortingPill(false);
-          if (result.queued) { await refreshPendingStrip(result.queued); break; }
-          await voiceStore('readwrite', s => s.delete(note.id));
-          if (result.tasks.length) addExtractedTasks(result.tasks);
-        }
-      } catch (err) {}
-      setSortingPill(false);
-      pendingBusy = false;
-      refreshPendingStrip();
-    }
-
-    // --- Recording ---
-    const MAX_RECORD_SECONDS = 300;
-    let recState = { active: false, stream: null, recorder: null, chunks: [], startedAt: 0, timerId: null, keep: true };
-
-    function setRecordingUi(on) {
-      const mic = document.getElementById('mic-btn');
-      mic.classList.toggle('voice-cta-idle', !on);
-      mic.classList.toggle('voice-cta-listening', on);
-      document.getElementById('mic-cta-text').textContent = on ? 'RECORDING' : 'VOICE DUMP';
-      document.getElementById('live-transcript-box').classList.toggle('hidden', !on);
-      if (on) {
-        document.getElementById('live-box-title').textContent = 'RECORDING';
-        document.getElementById('live-box-sub').textContent = 'Pause as long as you like';
-        document.getElementById('live-transcript-text').textContent = '0:00  Just talk. It gets sorted into tasks for you.';
-      }
-    }
-
-    async function startRecording() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-        openTypeDrawer('This browser cannot record. Type here, or use the mic on your keyboard.');
-        return;
-      }
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      } catch (err) {
-        openTypeDrawer('The microphone is blocked. Allow it for this site, or type here instead.');
-        return;
-      }
-      getAudioCtx(); // wake audio inside the tap, so conversion works later on iPhone
-      const recorder = new MediaRecorder(stream);
-      recState = { active: true, stream, recorder, chunks: [], startedAt: Date.now(), timerId: null, keep: true };
-      recorder.ondataavailable = e => { if (e.data && e.data.size) recState.chunks.push(e.data); };
-      recorder.onstop = finishRecording;
-      recorder.start(1000);
-      setRecordingUi(true);
-      recState.timerId = setInterval(() => {
-        const secs = Math.floor((Date.now() - recState.startedAt) / 1000);
-        document.getElementById('live-transcript-text').textContent =
-          `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}  Just talk. It gets sorted into tasks for you.`;
-        if (secs >= MAX_RECORD_SECONDS) stopRecording(true);
-      }, 500);
-    }
-
-    function stopRecording(keep) {
-      if (!recState.active) return;
-      recState.active = false;
-      recState.keep = keep;
-      clearInterval(recState.timerId);
-      setRecordingUi(false);
-      try { recState.recorder.stop(); } catch (e) { finishRecording(); }
-    }
-
-    async function finishRecording() {
-      const { stream, chunks, recorder, keep, startedAt } = recState;
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      if (!keep || !chunks.length) return;
-      if (Date.now() - startedAt < 800) { showNotice('That was very short. Hold on a little longer next time.'); return; }
-
-      setSortingPill(true);
-      const raw = new Blob(chunks, { type: recorder.mimeType || chunks[0].type || 'audio/webm' });
-      const audio = (await toSpeechWav(raw)) || raw;
-      let result;
-      try {
-        result = navigator.onLine === false ? { queued: 'network' } : await sortAudio(audio);
-      } catch (err) {
-        result = { queued: 'network' };
-      }
-      setSortingPill(false);
-
-      if (result.queued) { await queueVoiceNote(audio, result.queued); return; }
-      if (!result.tasks.length) { showNotice('No tasks heard in that one. Try again a bit closer to the phone.'); return; }
-      addExtractedTasks(result.tasks);
-    }
-
-    // --- Which way does the mic button go? ---
-    function isIosDevice() {
-      return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    }
-    function liveSpeechIsReliable() {
-      return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition) && !isIosDevice();
-    }
-    function openTypeDrawer(message) {
-      document.getElementById('text-dump-drawer').classList.remove('hidden');
-      document.getElementById('text-dump-input').focus();
-      if (message) showNotice(message);
-    }
-
-    function startVoice() {
-      if (getGeminiKey() || getGroqKey()) { startRecording(); return; }
-      if (lsGet(SETUP_SKIPPED_STORAGE) !== '1') { openVoiceSetup('gemini'); return; }
-      if (liveSpeechIsReliable()) { startListening(); return; }
-      openTypeDrawer('Type here, or use the mic on your keyboard. Set up voice any time in Settings.');
-    }
-
-    function stopVoice(keep) {
-      if (recState.active) stopRecording(keep);
-      else stopListening(keep);
-    }
-
-    // --- Guided voice setup (one screen, three steps) ---
-    const VOICE_PROVIDERS = {
-      gemini: {
-        storage: GEMINI_KEY_STORAGE,
-        title: 'Set up voice',
-        intro: 'Voice notes are sorted by Google’s AI. You need a free key from Google. It takes about two minutes and never asks for a card.',
-        openLabel: 'Open Google',
-        url: 'https://aistudio.google.com/apikey',
-        step1: 'Tap the button and sign in with any Google account.',
-        step2: 'On the Google page, tap “Create API key”, then tap “Copy”.',
-        privacy: 'To sort them, your voice notes, typed brain-dumps and About-me note are sent to Google. On the free plan Google may use them to improve its products. Your task list stays on this phone.',
-        async test(key) {
-          const r = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}`, { headers: { 'x-goog-api-key': key } }, 12000);
-          return r.ok ? 'ok' : (r.status === 429 || r.status >= 500 ? 'unknown' : 'bad');
-        }
-      },
-      groq: {
-        storage: GROQ_KEY_STORAGE,
-        title: 'Add a spare key',
-        intro: 'A spare key keeps voice working if Google is busy or its free limit runs out. It’s a second free key, from a company called Groq. No card needed.',
-        openLabel: 'Open Groq',
-        url: 'https://console.groq.com/keys',
-        step1: 'Tap the button and sign in. A Google account works here too.',
-        step2: 'On the Groq page, tap “Create API Key”, give it any name, then tap “Copy”.',
-        privacy: 'With a spare key, some voice notes, brain-dumps and your About-me note are sent to Groq instead of Google. Groq’s terms say it does not train its AI on them. Your task list stays on this phone.',
-        async test(key) {
-          const r = await fetchWithTimeout('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${key}` } }, 12000);
-          return r.ok ? 'ok' : (r.status === 429 || r.status >= 500 ? 'unknown' : 'bad');
-        }
-      }
-    };
-    let setupProvider = 'gemini';
-
-    function openVoiceSetup(which) {
-      setupProvider = which;
-      const p = VOICE_PROVIDERS[which];
-      document.getElementById('voice-setup-title').textContent = p.title;
-      document.getElementById('voice-setup-intro').textContent = p.intro;
-      document.getElementById('voice-setup-step1').textContent = p.step1;
-      document.getElementById('voice-setup-step2').textContent = p.step2;
-      document.getElementById('voice-setup-open-label').textContent = p.openLabel;
-      document.getElementById('voice-setup-open-btn').href = p.url;
-      document.getElementById('voice-setup-privacy').textContent = p.privacy;
-      document.getElementById('voice-setup-key-input').value = '';
-      setSetupStatus('', '');
-      document.getElementById('voice-setup-steps').classList.remove('hidden');
-      document.getElementById('voice-setup-done').classList.add('hidden');
-      document.getElementById('gear-popover').classList.add('hidden');
-      const sheet = document.getElementById('voice-setup-sheet');
-      sheet.classList.remove('hidden');
-      sheet.scrollTop = 0;
-      document.getElementById('voice-setup-title').focus();
-    }
-
-    function closeVoiceSetup(skipped) {
-      document.getElementById('voice-setup-sheet').classList.add('hidden');
-      if (skipped && setupProvider === 'gemini' && !getGeminiKey()) {
-        try { localStorage.setItem(SETUP_SKIPPED_STORAGE, '1'); } catch (e) {}
-        if (!liveSpeechIsReliable()) openTypeDrawer('No problem. Type here, or use the mic on your keyboard.');
-      }
-      refreshVoiceSettings();
-    }
-
-    function setSetupStatus(kind, message) {
-      const el = document.getElementById('voice-setup-status');
-      el.textContent = message;
-      el.dataset.kind = kind;
-      el.classList.toggle('hidden', !message);
-    }
-
-    async function checkAndSaveSetupKey() {
-      const p = VOICE_PROVIDERS[setupProvider];
-      const input = document.getElementById('voice-setup-key-input');
-      const key = input.value.replace(/\s+/g, '');
-      if (key.length < 20) {
-        setSetupStatus('error', 'That does not look like a key yet. Go back to the other page, tap Copy, then tap Paste my key.');
-        return;
-      }
-      const btn = document.getElementById('voice-setup-check-btn');
-      btn.disabled = true;
-      setSetupStatus('busy', 'Checking your key…');
-      let verdict = 'unknown';
-      try { verdict = await p.test(key); } catch (err) { verdict = 'unknown'; }
-      btn.disabled = false;
-
-      if (verdict === 'bad') {
-        setSetupStatus('error', 'That key did not work. Copy it again from the other page, then tap Paste my key.');
-        return;
-      }
-      try {
-        localStorage.setItem(p.storage, key);
-      } catch (err) {
-        setSetupStatus('error', 'This phone would not save the key. Check that private browsing is off, then try again.');
-        return;
-      }
-      input.value = '';
-      document.getElementById('voice-setup-steps').classList.add('hidden');
-      document.getElementById('voice-setup-done-title').textContent = setupProvider === 'gemini' ? 'Voice is ready' : 'Spare key is ready';
-      document.getElementById('voice-setup-done-text').textContent = verdict === 'ok'
-        ? (setupProvider === 'gemini'
-            ? 'Tap Voice Dump, say what is on your mind, then tap Done & Triage. Your tasks appear sorted.'
-            : 'If Google cannot sort a voice note, the spare key takes over on its own.')
-        : 'Saved. The key could not be checked right now, so it will be tested on your next voice note.';
-      document.getElementById('voice-setup-done').classList.remove('hidden');
-      document.getElementById('voice-setup-done-btn').focus();
-      refreshVoiceSettings();
-      retryPendingVoiceNotes();
-    }
-
-    async function pasteSetupKey() {
-      const input = document.getElementById('voice-setup-key-input');
-      try {
-        const text = await navigator.clipboard.readText();
-        if (text && text.trim()) {
-          input.value = text.trim();
-          checkAndSaveSetupKey();
-          return;
-        }
-      } catch (err) {}
-      input.focus();
-      setSetupStatus('busy', 'Press and hold in the box, tap Paste, then tap Check and save.');
-    }
-
-    function refreshVoiceSettings() {
-      const hasMain = Boolean(getGeminiKey());
-      const hasBackup = Boolean(getGroqKey());
-      document.getElementById('voice-status-line').textContent = hasMain
-        ? (hasBackup ? 'Voice is ready, with a spare key.' : 'Voice is ready.')
-        : (hasBackup ? 'Voice runs on the spare key only.' : 'Voice is not set up yet.');
-      document.getElementById('voice-setup-open-settings-btn').textContent = hasMain ? 'Change key' : 'Set up voice';
-      document.getElementById('voice-remove-btn').classList.toggle('hidden', !hasMain);
-      document.getElementById('voice-backup-btn').textContent = hasBackup ? 'Remove spare key' : 'Add spare key';
-    }
-
-    function fallbackDeterministicParser(text) {
-      const lower = text.toLowerCase();
-
-      // Sample 1: Mr. Mott / Joe & Teddy Period 3 altercation
-      if (lower.includes('mott') && lower.includes('joe') && lower.includes('teddy')) {
-        return [
-          {
-            title: 'Speak with Joe re: Period 3 fight',
-            context: 'Reported by Mr. Mott • Urgent',
-            category: 'Student Support',
-            duration_mins: 10,
-            emotional_score: 9,
-            urgency_score: 10,
-            life_score: 9,
-            due_datetime: null,
-            needs_urgent_nudge: true
-          },
-          {
-            title: 'Speak with Teddy re: Period 3 fight',
-            context: 'Reported by Mr. Mott • Urgent',
-            category: 'Student Support',
-            duration_mins: 10,
-            emotional_score: 9,
-            urgency_score: 10,
-            life_score: 9,
-            due_datetime: null,
-            needs_urgent_nudge: true
-          },
-          {
-            title: 'Contact Joe and Teddy’s parents',
-            context: 'Period 3 altercation follow-up',
-            category: 'Communication',
-            duration_mins: 15,
-            emotional_score: 9,
-            urgency_score: 9,
-            life_score: 8,
-            due_datetime: null,
-            needs_urgent_nudge: true
-          },
-          {
-            title: 'Issue consequences (likely suspension)',
-            context: 'Joe & Teddy incident',
-            category: 'Student Support',
-            duration_mins: 15,
-            emotional_score: 8,
-            urgency_score: 9,
-            life_score: 8,
-            due_datetime: null,
-            needs_urgent_nudge: false
-          }
-        ];
-      }
-
-      return splitBrainDumpIntoTasks(text);
-    }
-
-    // --- Offline parser helpers ---
-    // A new task starts only where a clause opens with an action or intent ("call", "need to"...).
-    // So "Speak with Liam and Noah" stays one task, but "email Sarah and mark essays" splits in two.
-    const ACTION_VERBS = 'call|ring|phone|text|message|msg|email|e-mail|reply|respond|pay|book|order|buy|get|grab|pick|drop|send|post|mark|grade|prep|prepare|plan|print|photocopy|submit|fill|sign|approve|speak|talk|chat|meet|see|check|finish|start|write|draft|update|review|read|return|collect|organise|organize|sort|fix|renew|cancel|schedule|reschedule|follow|chase|ask|tell|remind|contact|clean|tidy|upload|download|find|look|confirm|arrange|set|make|do|go|visit|record|enter|log|issue|report|put|take|bring|move|change|add|clear|hand|give|let|research|watch|apply|register|enrol|enroll|pack|wash|cook|feed|walk';
-    const INTENT_PREFIX = String.raw`(?:(?:at some point|today|tomorrow|later|also|then|and|so|plus|oh|ok|okay|um|uh)\s*,?\s+)*(?:(?:i|we)(?:'ll| will)?\s+)?(?:(?:really\s+)?(?:need|have|got|want)\s+to\b|should\b|must\b|gotta\b|gonna\b|remind me(?:\s+\S+){0,4}?\s+to\b|don'?t forget(?: to\b)?|make sure (?:i |to |that i )?|remember to\b)\s*`;
-    const INTENT_RE = new RegExp('^' + INTENT_PREFIX, 'i');
-    const CONNECTOR_RE = /^(?:(?:and then|and also|and|then|also|plus|so|oh|ok|okay|um|uh)\s*,?\s+)+/i;
-    const ACTION_START_RE = new RegExp('^(?:' + INTENT_PREFIX + '|(?:' + ACTION_VERBS + ')\\b)', 'i');
-
-    const URGENT_RE = /\b(urgent|urgently|asap|immediately|right now|right away|critical|emergency|overdue)\b/i;
-    const LOW_RE = /\b(some point|someday|whenever|eventually|no rush|at some stage)\b/i;
-    const QUICK_RE = /\b(quick|quickly|five minute|5 minute|5-min|5 min|text|call|ring|reply|pay|approve|order|book|email|e-mail|message|sign|confirm|form)\b/i;
-
-    function parseClauseDue(clause) {
-      const m = clause.toLowerCase().match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
-      if (!m) return null;
-      let hours = parseInt(m[1], 10);
-      const mins = m[2] ? parseInt(m[2], 10) : 0;
-      if (hours > 12 || mins > 59) return null;
-      if (m[3] === 'pm' && hours < 12) hours += 12;
-      if (m[3] === 'am' && hours === 12) hours = 0;
-      const now = Date.now();
-      const due = new Date(now);
-      due.setHours(hours, mins, 0, 0);
-      if (/\btomorrow\b/i.test(clause)) {
-        due.setDate(due.getDate() + 1);
-      } else if (due.getTime() < now) {
-        due.setDate(due.getDate() + 1);
-      }
-      return due.toISOString();
-    }
-
-    function splitBrainDumpIntoTasks(text) {
-      let body = text.trim();
-      // Dump-level headers apply to every task: "Quick five minute jobs: ..." / "Urgent: ..."
-      const allQuick = /^quick\s+(?:five|5)[\s-]+minute\s+jobs?\s*[:,-]?\s*/i.test(body);
-      body = body.replace(/^quick\s+(?:five|5)[\s-]+minute\s+jobs?\s*[:,-]?\s*/i, '');
-      const allUrgent = /^(?:urgent|asap)\s*[:,-]\s*/i.test(body);
-      body = body.replace(/^(?:urgent|asap)\s*[:,-]\s*/i, '');
-
-      const clauses = [];
-      body.split(/[.!?;\n]+/).forEach(sentence => {
-        const parts = sentence.split(/(\s*,\s*|\s+(?:and then|and also|and|then|also|plus)\s+)/i);
-        let current = parts[0] || '';
-        for (let i = 1; i < parts.length; i += 2) {
-          const sep = parts[i];
-          const seg = parts[i + 1] || '';
-          const segCore = seg.replace(CONNECTOR_RE, '');
-          // Capitalised mid-sentence word = probably a name ("Sarah and Mark"), not the verb "mark".
-          const looksLikeName = /^[A-Z]/.test(segCore) && !/^I\b/.test(segCore);
-          if (ACTION_START_RE.test(segCore) && !looksLikeName && current.trim()) {
-            clauses.push(current);
-            current = segCore;
-          } else {
-            current += sep + seg;
-          }
-        }
-        clauses.push(current);
-      });
-
-      return clauses
-        .map(c => c.trim().replace(CONNECTOR_RE, '').replace(/(?:[,\s]+(?:and then|and also|and|then|also|plus|so))+[,\s]*$/i, '').trim())
-        .filter(c => c.replace(/[^a-z0-9]/gi, '').length > 3)
-        .map(clause => {
-          let title = clause.replace(INTENT_RE, '').replace(/[,\s]+$/, '').trim() || clause;
-          title = title.charAt(0).toUpperCase() + title.slice(1);
-
-          const due = parseClauseDue(clause);
-          const urgent = allUrgent || URGENT_RE.test(clause);
-          const low = !urgent && LOW_RE.test(clause);
-          const quick = allQuick || QUICK_RE.test(clause);
-
-          let eScore = 5, uScore = 5, lScore = 5;
-          let ctx = quick ? 'Quick 5-min sprint target' : 'Voice capture';
-          if (urgent) {
-            eScore = 8; uScore = 9; lScore = 8;
-            ctx = 'Flagged urgent • Today';
-          } else if (due) {
-            eScore = 7; uScore = 8; lScore = 7;
-            ctx = 'Timed reminder';
-          } else if (low) {
-            eScore = 2; uScore = 2; lScore = 3;
-            ctx = 'Low urgency • Whenever';
-          }
-
-          return {
-            title,
-            context: ctx,
-            category: low ? 'Admin' : (quick ? 'Quick Errands' : 'General Focus'),
-            duration_mins: quick ? 4 : 15,
-            emotional_score: eScore,
-            urgency_score: uScore,
-            life_score: lScore,
-            due_datetime: due,
-            needs_urgent_nudge: urgent
-          };
-        });
-    }
-
-    // --- Continuous Pause-Tolerant Web Speech API Voice Capture ---
-    function setupSpeechRecognition() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) return null;
-
-      const rec = new SpeechRecognition();
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.lang = navigator.language || 'en-AU';
-
-      rec.onstart = () => {
-        document.getElementById('mic-btn').classList.remove('voice-cta-idle');
-        document.getElementById('mic-btn').classList.add('voice-cta-listening');
-        document.getElementById('mic-cta-text').textContent = 'LISTENING';
-        document.getElementById('live-box-title').textContent = 'LISTENING CONTINUOUSLY — PAUSE ANYTIME';
-        document.getElementById('live-box-sub').textContent = 'Won’t cut off until you tap Done & Triage';
-        document.getElementById('live-transcript-box').classList.remove('hidden');
-      };
-
-      rec.onresult = (event) => {
-        let sessionFinal = '';
-        let sessionInterim = '';
-        for (let i = 0; i < event.results.length; i++) {
-          const piece = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            sessionFinal += piece + ' ';
-          } else {
-            sessionInterim += piece;
-          }
-        }
-        interimTranscriptBuffer = (sessionFinal + sessionInterim).trim();
-        const combinedDisplay = [finalTranscriptBuffer, interimTranscriptBuffer].filter(Boolean).join(' ');
-        document.getElementById('live-transcript-text').textContent = combinedDisplay || 'Listening... speak naturally';
-      };
-
-      rec.onerror = (event) => {
-        if (event.error === 'no-speech' || event.error === 'aborted') {
-          return;
-        }
-        stopListening(false);
-        document.getElementById('text-dump-drawer').classList.remove('hidden');
-        document.getElementById('text-dump-input').focus();
-      };
-
-      rec.onend = () => {
-        if (interimTranscriptBuffer) {
-          finalTranscriptBuffer = [finalTranscriptBuffer, interimTranscriptBuffer].filter(Boolean).join(' ').trim();
-          interimTranscriptBuffer = '';
-        }
-
-        if (isListening) {
-          setTimeout(() => {
-            if (!isListening) return;
-            try {
-              rec.start();
-            } catch (e) {
-              setTimeout(() => {
-                if (isListening) {
-                  try { rec.start(); } catch (err) {}
-                }
-              }, 250);
-            }
-          }, 120);
-        }
-      };
-
-      return rec;
-    }
-
-    function startListening() {
-      if (!recognition) {
-        recognition = setupSpeechRecognition();
-      }
-      if (!recognition) {
-        document.getElementById('text-dump-drawer').classList.remove('hidden');
-        document.getElementById('text-dump-input').focus();
-        return;
-      }
-
-      isListening = true;
-      finalTranscriptBuffer = '';
-      interimTranscriptBuffer = '';
-      document.getElementById('live-transcript-text').textContent = 'Start talking...';
-
-      try {
-        recognition.start();
-      } catch (e) {}
-    }
-
-    function stopListening(shouldProcess = true) {
-      isListening = false;
-      document.getElementById('mic-btn').classList.add('voice-cta-idle');
-      document.getElementById('mic-btn').classList.remove('voice-cta-listening');
-      document.getElementById('mic-cta-text').textContent = 'VOICE DUMP';
-      document.getElementById('live-transcript-box').classList.add('hidden');
-
-      const fullTranscript = [finalTranscriptBuffer, interimTranscriptBuffer].filter(Boolean).join(' ').trim();
-      finalTranscriptBuffer = '';
-      interimTranscriptBuffer = '';
-
-      if (recognition) {
-        try {
-          recognition.stop();
-        } catch (e) {}
-      }
-
-      if (shouldProcess && fullTranscript) {
-        processBrainDump(fullTranscript);
-      }
-    }
-
-    // --- Weekly Arc Celebration Modal ---
-    function openWeeklyWinsModal() {
-      const modal = document.getElementById('wins-modal');
-      const totalEl = document.getElementById('wins-total-number');
-      const themesEl = document.getElementById('wins-themes-list');
-      const recentEl = document.getElementById('wins-recent-list');
-      const encEl = document.getElementById('wins-encouragement');
-
-      const wins = getThisWeekWins();
-      totalEl.textContent = wins.length;
-
-      if (wins.length >= 5) {
-        encEl.textContent = 'Heavyweight momentum! You locked onto what mattered and cleared the deck without list paralysis.';
-      } else if (wins.length > 0) {
-        encEl.textContent = 'Every cleared target takes real weight off your mind. Zero guilt for anything still in the hold.';
-      } else {
-        encEl.textContent = 'Fresh horizon. Tick off your first target whenever you are ready.';
-      }
-
-      const categoryCounts = {};
-      wins.forEach(w => {
-        const cat = w.category || 'General Focus';
-        categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
-      });
-
-      themesEl.innerHTML = '';
-      const entries = Object.entries(categoryCounts);
-      if (entries.length === 0) {
-        themesEl.innerHTML = '<span class="text-xs font-bold text-stone-500">Sectors will appear here as you clear targets.</span>';
-      } else {
-        entries.forEach(([cat, count]) => {
-          const badge = document.createElement('span');
-          badge.className = 'px-2.5 py-1 rounded-lg bg-[#FFFDF9] dark:bg-slate-800 border-2 border-charcoalInk dark:border-parchment font-display text-xs font-bold uppercase tracking-wider text-charcoalInk dark:text-parchment';
-          badge.textContent = `${cat} (${count})`;
-          themesEl.appendChild(badge);
-        });
-      }
-
-      recentEl.innerHTML = '';
-      if (wins.length === 0) {
-        recentEl.innerHTML = '<li class="text-xs font-bold text-stone-500 py-2">No targets cleared yet.</li>';
-      } else {
-        wins.slice(0, 8).forEach(w => {
-          const li = document.createElement('li');
-          li.className = 'flex items-center gap-2 text-xs font-bold text-charcoalInk dark:text-parchment bg-[#FFFDF9] dark:bg-slate-800 border-2 border-charcoalInk/70 rounded-xl px-3 py-2';
-          li.innerHTML = `
-            <span class="px-1.5 py-0.5 rounded bg-crimsonFlag text-white font-display text-[10px] uppercase">DON!!</span>
-            <span class="truncate">${escapeHtml(w.title)}</span>
-          `;
-          recentEl.appendChild(li);
-        });
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeWeeklyWinsModal() {
-      const modal = document.getElementById('wins-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // --- Event Wiring ---
-    // =====================================================================
-    // BACKUP: a JSON copy saved to the phone (share sheet or download). Never online.
-    // One fixed file name, so each backup replaces the last. API keys are left out.
-    // Monthly prompt: last 3 days of a month (or 35+ days since the last backup),
-    // at most once a day, and only when there is something worth saving.
-    // =====================================================================
-    const BACKUP_META_STORAGE = 'focusfive_backup_meta';
-    const BACKUP_FILE_NAME = 'FocusFive-backup.json';
-    let pendingRestore = null;
-
-    function getBackupMeta() {
-      try { return JSON.parse(localStorage.getItem(BACKUP_META_STORAGE) || '{}') || {}; } catch (e) { return {}; }
-    }
-    function setBackupMeta(patch) {
-      try { localStorage.setItem(BACKUP_META_STORAGE, JSON.stringify({ ...getBackupMeta(), ...patch })); } catch (e) {}
-    }
-    function dayKey(t) { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
-    function monthKey(t) { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}`; }
-    function shortDate(t) {
-      try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
-    }
-
-    function askToKeepStorage() {
-      // Asks the browser not to clear this app's data when the phone is low on space. Silent.
-      try {
-        if (navigator.storage && navigator.storage.persist) {
-          navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(() => {});
-        }
-      } catch (e) {}
-    }
-
-    function hasDataWorthSaving() {
-      return (appState.tasks && appState.tasks.length > 0) || (appState.completedWins && appState.completedWins.length > 0);
-    }
-
-    function isBackupDue(now = Date.now()) {
-      if (!hasDataWorthSaving()) return false;
-      const meta = getBackupMeta();
-      if (meta.laterDay === dayKey(now)) return false;
-      const d = new Date(now);
-      const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-      const endOfMonth = d.getDate() >= lastDay - 2;
-      const last = meta.lastBackupAt || 0;
-      if (endOfMonth && (!last || monthKey(last) !== monthKey(now))) return true;
-      return !!last && now - last > 35 * DAY_MS;
-    }
-
-    function refreshBackupStatus() {
-      const el = document.getElementById('backup-status-line');
-      if (!el) return;
-      const last = getBackupMeta().lastBackupAt;
-      el.textContent = last ? `Last backup: ${shortDate(last)}` : 'No backup yet.';
-    }
-
-    function buildBackupFile() {
-      const state = { ...appState, simDayOffset: 0 };
-      const data = { app: 'FocusFive', version: 1, saved_at: Date.now(), state, about: getUserContext() };
-      return new File([JSON.stringify(data)], BACKUP_FILE_NAME, { type: 'application/json' });
-    }
-
-    // Returns true once the file has been handed to the phone; false if the person cancelled.
-    async function saveBackup() {
-      const file = buildBackupFile();
-      try {
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'FocusFive backup' });
-        } else {
-          const url = URL.createObjectURL(file);
-          const a = document.createElement('a');
-          a.href = url; a.download = BACKUP_FILE_NAME;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-        }
-      } catch (err) {
-        return false;
-      }
-      setBackupMeta({ lastBackupAt: Date.now(), laterDay: null });
-      refreshBackupStatus();
-      return true;
-    }
-
-    function showModal(id) {
-      const m = document.getElementById(id);
-      m.classList.remove('hidden'); m.classList.add('flex');
-      const t = m.querySelector('h2'); if (t) t.focus();
-    }
-    function hideModal(id) {
-      const m = document.getElementById(id);
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function anotherScreenIsOpen() {
-      return ['voice-setup-sheet', 'wins-modal', 'restore-modal'].some(id => {
-        const el = document.getElementById(id); return el && !el.classList.contains('hidden');
-      }) || isListening || recState.active;
-    }
-
-    function maybeShowBackupPrompt() {
-      if (!isBackupDue() || anotherScreenIsOpen()) return;
-      document.getElementById('backup-modal-title').textContent = 'Let’s save a backup';
-      document.getElementById('backup-modal-yes').disabled = false;
-      showModal('backup-modal');
-    }
-
-    function readBackupFile(file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (!data || data.app !== 'FocusFive' || !data.state || !Array.isArray(data.state.tasks)) throw new Error('bad');
-          pendingRestore = data;
-          const n = data.state.tasks.length;
-          document.getElementById('restore-modal-text').textContent =
-            `This backup is from ${shortDate(data.saved_at)} and has ${n} task${n === 1 ? '' : 's'}. It replaces what is on this phone now.`;
-          showModal('restore-modal');
-        } catch (e) {
-          const el = document.getElementById('backup-status-line');
-          if (el) el.textContent = 'That file is not a FocusFive backup.';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function applyRestore() {
-      const data = pendingRestore; pendingRestore = null;
-      if (!data) return;
-      appState = { ...createEmptyState(), ...data.state, simDayOffset: 0 };
-      saveState();
-      if (typeof data.about === 'string') {
-        try { localStorage.setItem(CONTEXT_STORAGE, data.about); } catch (e) {}
-        const ci = document.getElementById('user-context-input'); if (ci) ci.value = data.about;
-      }
-      applyTheme();
-      renderApp();
-      const el = document.getElementById('backup-status-line');
-      if (el) el.textContent = 'Restored. Your tasks are back.';
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      renderApp();
-      askToKeepStorage();
-      refreshBackupStatus();
-
-      // Check PWA shortcut query params (?action=voice or ?mode=power)
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('mode') === 'power') {
-        hopState.active = true;
-        resetHopSprintRing(false);
-        renderApp();
-      } else if (params.get('action') === 'voice') {
-        startVoice();
-      }
-
-      // Center Oversized Voice Dump Button
-      document.getElementById('mic-btn').addEventListener('click', () => {
-        if (isListening || recState.active) {
-          stopVoice(true);
-        } else {
-          startVoice();
-        }
-      });
-
-      document.getElementById('stop-mic-early-btn').addEventListener('click', () => stopVoice(true));
-      document.getElementById('cancel-mic-btn').addEventListener('click', () => stopVoice(false));
-
-      // Left Thumb Control: LOG POSE Mode
-      document.getElementById('toggle-hop-btn').addEventListener('click', () => {
-        hopState.active = !hopState.active;
-        if (hopState.active) {
-          spinCompassNeedle();
-          resetHopSprintRing(false);
-        }
-        renderApp();
-      });
-
-      document.getElementById('hop-timer-toggle-btn').addEventListener('click', () => toggleHopSessionTimer(false));
-
-      document.getElementById('hop-timer-reset-btn').addEventListener('click', () => {
-        hopState.sessionRunning = false;
-        clearInterval(hopState.sessionIntervalId);
-        hopState.sessionIntervalId = null;
-        hopState.sessionSecondsLeft = 60 * 60;
-        resetHopSprintRing(false);
-      });
-
-      document.getElementById('hop-sprint-ring-btn').addEventListener('click', () => {
-        resetHopSprintRing(!hopState.sprintRunning);
-      });
-
-      document.getElementById('hop-done-btn').addEventListener('click', handleHopCompleteCurrent);
-      document.getElementById('hop-skip-btn').addEventListener('click', handleHopSkipCurrent);
-
-      document.getElementById('hop-load-samples-btn').addEventListener('click', async () => {
-        await processBrainDump(
-          "Quick five minute jobs: text Mum back about Sunday dinner, pay the overdue $18 library fine online, approve Jake's excursion form, and order cat food."
-        );
-      });
-
-      document.getElementById('hop-exit-empty-btn').addEventListener('click', () => {
-        hopState.active = false;
-        renderApp();
-      });
-
-      // Right Thumb Control: TYPE / TEST Drawer
-      document.getElementById('open-text-drawer-btn').addEventListener('click', () => {
-        const drawer = document.getElementById('text-dump-drawer');
-        drawer.classList.toggle('hidden');
-        if (!drawer.classList.contains('hidden')) {
-          document.getElementById('text-dump-input').focus();
-        }
-      });
-
-      document.getElementById('close-text-drawer-btn').addEventListener('click', () => {
-        document.getElementById('text-dump-drawer').classList.add('hidden');
-      });
-
-      document.querySelectorAll('.sample-dump-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const sampleText = btn.getAttribute('data-sample');
-          document.getElementById('text-dump-drawer').classList.add('hidden');
-          await processBrainDump(sampleText);
-        });
-      });
-
-      document.getElementById('text-dump-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const input = document.getElementById('text-dump-input');
-        const val = input.value.trim();
-        if (!val) return;
-        input.value = '';
-        document.getElementById('text-dump-drawer').classList.add('hidden');
-        await processBrainDump(val);
-      });
-
-      // Undo Toast
-      document.getElementById('undo-action-btn').addEventListener('click', handleUndo);
-
-      // Day Parchment / Deep Sea Ink Toggle
-      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-        appState.darkMode = !appState.darkMode;
-        saveState();
-        applyTheme();
-      });
-
-      // Subtle Gear Popover (Houses 5-Day Stagnation Time Sim & Demo Reset)
-      const gearPopover = document.getElementById('gear-popover');
-      document.getElementById('gear-menu-btn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        gearPopover.classList.toggle('hidden');
-      });
-
-      document.getElementById('close-gear-btn').addEventListener('click', () => {
-        gearPopover.classList.add('hidden');
-      });
-
-      document.addEventListener('click', (e) => {
-        if (!gearPopover.contains(e.target) && e.target.id !== 'gear-menu-btn') {
-          gearPopover.classList.add('hidden');
-        }
-      });
-
-      // Install button: uses the browser's install prompt when it offers one, otherwise shows the manual steps
-      (function setupInstallButton() {
-        const section = document.getElementById('install-section');
-        const btn = document.getElementById('install-app-btn');
-        const status = document.getElementById('install-status');
-        const help = document.getElementById('install-help');
-        const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-        if (standalone) { section.classList.add('hidden'); return; }
-
-        let installEvent = null;
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
-        window.addEventListener('appinstalled', () => {
-          installEvent = null;
-          help.classList.add('hidden');
-          status.textContent = 'Installed. Look for FocusFive on your home screen.';
-          status.classList.remove('hidden');
-        });
-
-        function showManualSteps() {
-          const ua = navigator.userAgent;
-          let intro, steps;
-          if (isIosDevice()) {
-            intro = 'On iPhone, add it by hand:';
-            steps = ['Tap the Share button (a square with an arrow pointing up).', 'Scroll down and tap “Add to Home Screen”.', 'Tap “Add”.'];
-          } else if (/Android/i.test(ua)) {
-            intro = 'Your browser is not offering to install right now. Add it by hand:';
-            steps = ['Tap the three dots at the top right.', 'Tap “Add to Home screen”.', 'Tap “Install”. If it only offers “Create shortcut”, choose that. It opens the same app.'];
-          } else {
-            intro = 'Your browser is not offering to install right now.';
-            steps = ['Open the browser menu.', 'Choose “Install” or “Add to Home screen”.'];
-          }
-          status.textContent = intro;
-          status.classList.remove('hidden');
-          help.innerHTML = '';
-          steps.forEach(text => { const li = document.createElement('li'); li.textContent = text; help.appendChild(li); });
-          help.classList.remove('hidden');
-        }
-
-        btn.addEventListener('click', async () => {
-          if (!installEvent) { showManualSteps(); return; }
-          const promptEvent = installEvent;
-          installEvent = null;
-          try {
-            promptEvent.prompt();
-            const choice = await promptEvent.userChoice;
-            if (choice && choice.outcome === 'dismissed') {
-              status.textContent = 'Not installed. Tap Install app again whenever you like.';
-              status.classList.remove('hidden');
-            }
-          } catch (err) {
-            showManualSteps();
-          }
-        });
-      })();
-
-      // Voice: settings, guided setup, waiting voice notes
-      refreshVoiceSettings();
-      document.getElementById('voice-setup-open-settings-btn').addEventListener('click', () => openVoiceSetup('gemini'));
-      document.getElementById('voice-backup-btn').addEventListener('click', () => {
-        if (getGroqKey()) {
-          try { localStorage.removeItem(GROQ_KEY_STORAGE); } catch (e) {}
-          refreshVoiceSettings();
-        } else {
-          openVoiceSetup('groq');
-        }
-      });
-      document.getElementById('voice-remove-btn').addEventListener('click', () => {
-        try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
-        refreshVoiceSettings();
-      });
-
-      const contextInput = document.getElementById('user-context-input');
-      const contextSaved = document.getElementById('user-context-saved');
-      contextInput.value = getUserContext();
-      contextInput.addEventListener('input', () => contextSaved.classList.add('hidden'));
-      contextInput.addEventListener('change', () => {
-        try {
-          localStorage.setItem(CONTEXT_STORAGE, contextInput.value.trim());
-          contextSaved.classList.remove('hidden');
-        } catch (e) {}
-      });
-
-      document.getElementById('voice-setup-close-btn').addEventListener('click', () => closeVoiceSetup(true));
-      document.getElementById('voice-setup-done-btn').addEventListener('click', () => closeVoiceSetup(false));
-      document.getElementById('voice-setup-paste-btn').addEventListener('click', pasteSetupKey);
-      document.getElementById('voice-setup-check-btn').addEventListener('click', checkAndSaveSetupKey);
-      document.getElementById('voice-setup-key-input').addEventListener('paste', () => setTimeout(checkAndSaveSetupKey, 60));
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !document.getElementById('voice-setup-sheet').classList.contains('hidden')) closeVoiceSetup(true);
-      });
-
-      document.getElementById('voice-pending-retry-btn').addEventListener('click', retryPendingVoiceNotes);
-      document.getElementById('voice-pending-discard-btn').addEventListener('click', async () => {
-        if (!window.confirm('Delete the voice notes that are waiting? They have not been turned into tasks yet.')) return;
-        try { await voiceStore('readwrite', s => s.clear()); } catch (e) {}
-        refreshPendingStrip();
-      });
-      window.addEventListener('online', retryPendingVoiceNotes);
-      refreshPendingStrip().then(retryPendingVoiceNotes);
-
-      document.getElementById('sim-plus-1d').addEventListener('click', () => {
-        appState.simDayOffset += 1;
-        saveState();
-        renderApp();
-      });
-
-      document.getElementById('sim-plus-5d').addEventListener('click', () => {
-        appState.simDayOffset += 5;
-        saveState();
-        renderApp();
-      });
-
-      document.getElementById('sim-reset-btn').addEventListener('click', () => {
-        const hasRealData = appState.tasks.some(t => !String(t.id).startsWith('tsk_seed_'))
-          || appState.completedWins.some(w => !/^win_[123]$/.test(String(w.id)));
-        if (hasRealData && !window.confirm('Replace ALL your tasks and wins with demo data? This cannot be undone.')) {
-          return;
-        }
-        const keepDark = appState.darkMode;
-        appState = createSeedState();
-        appState.darkMode = keepDark;
-        gearPopover.classList.add('hidden');
-        saveState();
-        renderApp();
-      });
-
-      // Dismiss Reminder Banner
-      document.getElementById('dismiss-reminder-btn').addEventListener('click', () => {
-        const banner = document.getElementById('reminder-banner');
-        const key = banner.dataset.reminderKey;
-        if (key && !appState.dismissedReminders.includes(key)) {
-          appState.dismissedReminders.push(key);
-          saveState();
-        }
-        banner.classList.add('hidden');
-      });
-
-      // Backup
-      document.getElementById('backup-save-btn').addEventListener('click', () => { saveBackup(); });
-      document.getElementById('backup-restore-btn').addEventListener('click', () => {
-        const input = document.getElementById('backup-file-input');
-        input.value = ''; input.click();
-      });
-      document.getElementById('backup-file-input').addEventListener('change', (e) => {
-        const f = e.target.files && e.target.files[0]; if (f) readBackupFile(f);
-      });
-      document.getElementById('backup-modal-yes').addEventListener('click', async () => {
-        const btn = document.getElementById('backup-modal-yes');
-        btn.disabled = true;
-        const ok = await saveBackup();
-        btn.disabled = false;
-        if (ok) {
-          document.getElementById('backup-modal-title').textContent = 'Saved. Have a good day!';
-          setTimeout(() => hideModal('backup-modal'), 1200);
-        }
-      });
-      document.getElementById('backup-modal-later').addEventListener('click', () => {
-        setBackupMeta({ laterDay: dayKey(Date.now()) });
-        hideModal('backup-modal');
-      });
-      document.getElementById('restore-modal-yes').addEventListener('click', () => { hideModal('restore-modal'); applyRestore(); });
-      document.getElementById('restore-modal-cancel').addEventListener('click', () => { pendingRestore = null; hideModal('restore-modal'); });
-      if (!params.get('action')) setTimeout(maybeShowBackupPrompt, 1500);
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(maybeShowBackupPrompt, 800); });
-
-      // Weekly Arc Modal
-      document.getElementById('open-wins-btn').addEventListener('click', openWeeklyWinsModal);
-      document.getElementById('close-wins-modal-btn').addEventListener('click', closeWeeklyWinsModal);
-      document.getElementById('celebrate-more-btn').addEventListener('click', closeWeeklyWinsModal);
-      document.getElementById('wins-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'wins-modal') closeWeeklyWinsModal();
-      });
-    });
-  </script>
-<script>
-// Registers the service worker so the app can be installed (GitHub Pages, any HTTPS host, or localhost).
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-}
-</script>
-<script>
-// pixelpad-install-button: Chrome's own menu can refuse to install a second app from the same
-// address (Chrome 155+ on Android); this button still works. Shows only when Chrome can install.
-(function () {
-  if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) return;
-  try { if (sessionStorage.getItem('pp-install-hide')) return; } catch (e) {}
-  var ev = null, box = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; show(); });
-  window.addEventListener('appinstalled', function () { ev = null; hide(); });
-  function show() {
-    if (box) { box.style.display = 'flex'; return; }
-    box = document.createElement('div');
-    box.style.cssText = 'position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;align-items:center;border-radius:26px;background:#F7F2E7;color:#111111;box-shadow:0 4px 16px rgba(0,0,0,.35);font:600 15px system-ui,sans-serif';
-    var go = document.createElement('button'); go.type = 'button'; go.textContent = 'Install app';
-    go.style.cssText = 'border:0;background:none;color:inherit;font:inherit;padding:0 6px 0 18px;min-height:48px;cursor:pointer';
-    var x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Hide install button');
-    x.style.cssText = 'border:0;background:none;color:inherit;font:inherit;opacity:.75;padding:0 16px 0 8px;min-height:48px;cursor:pointer';
-    go.onclick = function () { if (!ev) return; ev.prompt(); ev.userChoice.then(function () { ev = null; hide(); }); };
-    x.onclick = function () { hide(); try { sessionStorage.setItem('pp-install-hide', '1'); } catch (e) {} };
-    box.appendChild(go); box.appendChild(x); document.body.appendChild(box);
-  }
-  function hide() { if (box) box.style.display = 'none'; }
-})();
-</script>
+<!-- pixelpad-install-button: this button now lives in js/install-button.js -->
 </body>
 </html>

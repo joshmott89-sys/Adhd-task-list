@@ -1,0 +1,39 @@
+name: Tests
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: The built styles match the source
+        run: npm run build:css && git diff --exit-code styles.css
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lost-tasks, everyday, survey, update, backup, screens]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # the update test runs the older version from history
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright test ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.part }}
+          path: |
+            shots
+            test-results
+          if-no-files-found: ignore
