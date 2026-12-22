@@ -77,6 +77,26 @@ test('the small backup fix arrives on reopening and leaves the list exactly as i
   await expect(page.locator('#top-five-list li')).toHaveCount(2);
 });
 
+test('taking the update back brings the old app back by itself, with the list', async ({ context, request }) => {
+  let page = await context.newPage();
+  await page.goto('/');
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ tasks: [{ id: 'a', title: 'Ring the school', created_at: Date.now() }], completedWins: [] })), KEY);
+  await useVersion(request, OLD_VERSION);
+  let openings = 0, isOld = false;
+  while (!isOld && openings < 4) {
+    await page.close();
+    page = await context.newPage();
+    await page.goto('/');
+    openings++;
+    await page.waitForTimeout(1500);
+    isOld = await page.evaluate(() => typeof saveBackup === 'function');
+  }
+  console.log(`openings until the old app was back: ${openings}`);
+  expect(isOld).toBe(true);
+  await expect(page.locator('#top-five-list li')).toContainText('Ring the school');
+});
+
 test('a later version is picked up by itself the next time the app opens', async ({ page, request }) => {
   await page.goto('/');
   await page.waitForFunction(() => navigator.serviceWorker.controller);
