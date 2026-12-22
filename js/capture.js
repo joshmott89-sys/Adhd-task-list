@@ -135,6 +135,7 @@ const WHY_WAITING = {
   model: 'Google has changed its AI, so the app needs an update to sort it.',
   busy: 'The AI is busy. It will be sorted soon.',
   bad: 'Sorting did not work that time.',
+  full: 'Your phone is out of space. Free some up and it will be sorted.',
   nokey: 'Voice is turned off. Set it up in Settings to sort it.'
 };
 
@@ -178,7 +179,7 @@ export async function sortNotes({ evenStuck = false } = {}) {
         const reason = await sortOneNote(note);
         if (reason) why = reason;
         // No service to reach: the rest would only fail the same way. Anything else is about this note.
-        if (['network', 'limit', 'busy'].includes(reason)) break;
+        if (['network', 'limit', 'busy', 'full'].includes(reason)) break;
       }
       evenStuck = false;
     } while (askedAgain);
@@ -221,7 +222,7 @@ async function sortOneNote(note) {
     s.sortedNotes.push(note.id);
     added = addTasks(s, result.tasks);
   });
-  if (!saved) return null; // the recording stays and is tried again
+  if (!saved) return 'full'; // the recording stays and is tried again
   await deleteNote(note.id);
   render();
   sayWhereTheyWent(added);
