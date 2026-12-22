@@ -1,4 +1,5 @@
 // The survey: when it asks, what it keeps, and that nothing leaves the phone until it is sent.
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { open, saved, task, listOf, comeBack, useVersion, WITH_KEY } from './helpers.js';
 import { SURVEY } from '../../js/survey-questions.js';
@@ -218,8 +219,10 @@ test('answers can be deleted, and never go into a backup file', async ({ page })
   await answerAll(page);
   await page.locator('#survey-close-btn').click();
   await page.locator('#gear-menu-btn').click();
-  await page.locator('#backup-save-btn').click();
-  expect(await page.evaluate(() => window.sentOut[0].files[0].text())).not.toContain('Make the buttons bigger');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#backup-save-btn').click()]);
+  const backup = fs.readFileSync(await file.path(), 'utf8');
+  expect(backup).toContain('Ring the school');
+  expect(backup).not.toContain('Make the buttons bigger');
   await page.locator('#survey-open-btn').click();
   page.on('dialog', d => d.accept());
   await page.locator('#survey-delete-btn').click();
