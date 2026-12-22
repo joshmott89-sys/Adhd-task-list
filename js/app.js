@@ -66,6 +66,8 @@ const how = load();
 whenSaveFails(() => showNotice('Your phone is out of space, so that was not saved. Free up some space and try again.'));
 restoreTimers();
 const wants = new URLSearchParams(location.search);
+// Acted on once. Left in place, a later refresh would start the microphone by itself.
+if (location.search) history.replaceState(history.state, '', location.pathname);
 
 setUpCapture();
 setUpEditing();

@@ -74,7 +74,9 @@ function readClock(text) {
   let h = Number(m[1]);
   const min = Number(m[2] || 0);
   if (h > 23 || min > 59 || (h === 0 && !m[2])) return null;
-  if (h >= 1 && h <= 6) h += 12; // "at 3" in a school day means the afternoon
+  const evening = /\b(?:tonight|evening|afternoon|arvo)\b/.test(text), morning = /\bmorning\b/.test(text);
+  // "at 3" in a school day means the afternoon, and "7 tonight" is never 7 am.
+  if (h >= 1 && h <= (evening ? 11 : 6) && !morning) h += 12;
   return { h, min };
 }
 
@@ -89,17 +91,17 @@ function readDay(text, now) {
     const n = { a: 1, one: 1, two: 2, three: 3 }[m[1]] || Number(m[1]);
     return { date: plus(m[2] === 'week' ? n * 7 : n) };
   }
-  m = text.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH}\\b`));
-  let dayNo = m && Number(m[1]), monthName = m && m[2];
+  m = text.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH}\\b(?:,?\\s+(20\\d{2})\\b)?`));
+  let dayNo = m && Number(m[1]), monthName = m && m[2], year = m && m[3];
   if (!m) {
-    m = text.match(new RegExp(`\\b${MONTH}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!:)`));
-    if (m) { dayNo = Number(m[2]); monthName = m[1]; }
+    m = text.match(new RegExp(`\\b${MONTH}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!:)(?:,?\\s+(20\\d{2})\\b)?`));
+    if (m) { dayNo = Number(m[2]); monthName = m[1]; year = m[3]; }
   }
   if (m && dayNo >= 1 && dayNo <= 31) {
     const month = MONTHS[monthName.slice(0, 3)];
-    let date = new Date(day.getFullYear(), month, dayNo);
+    let date = new Date(year ? Number(year) : day.getFullYear(), month, dayNo);
     if (date.getMonth() !== month) return null;
-    if (date < day) date = new Date(day.getFullYear() + 1, month, dayNo);
+    if (date < day && !year) date = new Date(day.getFullYear() + 1, month, dayNo);
     return { date };
   }
   m = text.match(WEEKDAY_RE);

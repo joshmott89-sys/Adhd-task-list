@@ -93,13 +93,13 @@ export function reload() {
   return Boolean(saved);
 }
 
-// Applies one change to the newest saved record. Returns false if the phone would not save it.
+// Applies one change to the newest saved record. If the phone will not save it, nothing changes and
+// this returns false, so the screen never shows something that would be gone tomorrow.
 export function commit(change) {
   const { raw, saved } = read(STORAGE_KEY);
   const next = saved || structuredClone(state);
   change(next);
   const text = JSON.stringify(next);
-  state = next;
   if (raw && saved) write(SPARE_KEY, raw);
   let ok = write(STORAGE_KEY, text);
   if (!ok) {
@@ -107,7 +107,7 @@ export function commit(change) {
     try { localStorage.removeItem(SPARE_KEY); } catch (e) {}
     ok = write(STORAGE_KEY, text);
   }
-  if (!ok) onSaveFailed();
+  if (ok) state = next; else onSaveFailed();
   return ok;
 }
 

@@ -240,7 +240,15 @@ export function setUpEditing() {
   $('edit-date').addEventListener('change', showClearWhen);
   $('edit-time').addEventListener('change', showClearWhen);
   $('edit-clear-when').addEventListener('click', () => { $('edit-date').value = ''; $('edit-time').value = ''; showClearWhen(); });
-  const leaveWith = act => () => { const { id } = editing; editing.discard = true; act(id); closeSheet(); };
+  // Changes made on this screen are kept, whichever button leaves it.
+  const leaveWith = act => () => {
+    if (editing.discard) return;
+    const { id } = editing;
+    saveEdit();
+    editing.discard = true;
+    act(id);
+    closeSheet();
+  };
   $('edit-snooze-btn').addEventListener('click', leaveWith(id => (isSnoozed(findTask(id) || {}) ? wakeTask(id) : snoozeTask(id))));
   $('edit-drop-btn').addEventListener('click', leaveWith(dropTask));
 }

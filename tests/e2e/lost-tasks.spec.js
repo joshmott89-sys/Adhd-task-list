@@ -122,6 +122,42 @@ test('one unreadable voice note does not block the next', async ({ page }) => {
   await expect(page.locator('#voice-pending-strip')).toBeHidden();
 });
 
+test('a double tap on the red button makes one recording', async ({ page }) => {
+  await open(page, { store: WITH_KEY });
+  await page.evaluate(() => {
+    const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    window.mics = 0;
+    navigator.mediaDevices.getUserMedia = (...a) => { window.mics++; return real(...a); };
+    document.getElementById('mic-btn').click();
+    document.getElementById('mic-btn').click();
+  });
+  await expect(page.locator('#live-box-title')).toHaveText('Recording');
+  expect(await page.evaluate(() => window.mics)).toBe(1);
+  await page.locator('#cancel-mic-btn').click();
+});
+
+test('with a full phone, words and recordings wait instead of vanishing', async ({ page }) => {
+  await page.route(GEMINI, r => r.fulfill(geminiSays([aiTask('Email the principal')])));
+  await open(page);
+  await putNotes(page, [{ id: 5, body: 'a good one' }]);
+  await page.evaluate(k => localStorage.setItem('focusfive_gemini_key', k), WITH_KEY.focusfive_gemini_key);
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('roomAgain')) return;
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (k.startsWith('focusfive_grandline')) throw new Error('full'); return real.call(this, k, v); };
+  });
+  await page.reload();
+  await expect(page.locator('#notice-toast')).toContainText('out of space');
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.waitForTimeout(600);
+  expect(await noteIds(page)).toEqual([5]);
+  await type(page, 'buy milk');
+  await expect(page.locator('#text-dump-input')).toHaveValue('buy milk'); // still in the box
+  await page.evaluate(() => sessionStorage.setItem('roomAgain', '1'));
+  await page.reload();
+  await expect(card(page, 'Email the principal')).toBeVisible();
+});
+
 test('two open windows never overwrite each other', async ({ page, context }) => {
   await open(page, { state: listOf([task('Ring the school')]) });
   const other = await context.newPage();

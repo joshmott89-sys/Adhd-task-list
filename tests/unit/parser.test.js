@@ -16,6 +16,9 @@ test('a time written 3.30pm is not split in two', () => {
   assert.equal(rest.length, 0);
   assert.equal(new Date(task.due_datetime).getHours(), 15);
 });
+test('very short tasks are kept and filler is not', () => {
+  assert.deepEqual(titles('Bins\nBuy milk\nGym\num'), ['Bins', 'Buy milk', 'Gym']);
+});
 test('no jargon in the notes it writes', () => {
   const all = splitIntoTasks('Quick five minute jobs: call Mum. Urgent: ring the office. At some point renew my library card').map(t => t.context).join(' ');
   assert.doesNotMatch(all, /sprint|target|capture/i);

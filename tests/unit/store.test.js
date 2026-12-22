@@ -47,7 +47,7 @@ test('a full phone gives up the spare copy first, then says so', () => {
   assert.equal(store.commit(s => s.tasks.push({ id: 'x', title: 'Two' })), false);
   assert.equal(told, 1);
   assert.equal(localStorage.getItem(SPARE_KEY), null);
-  assert.equal(store.state.tasks.length, 2);
+  assert.equal(store.state.tasks.length, 1); // the screen shows only what is really saved
 });
 test('a list saved by the last version loads unchanged', () => {
   const now = Date.now();

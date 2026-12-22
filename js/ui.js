@@ -70,9 +70,15 @@ export function openSheet(id, onBack) {
   $(id).scrollTop = 0;
   $(id).querySelector('h2')?.focus();
 }
-export function closeSheet() { if (open.length) history.back(); }
+let closing = false; // a second tap must not go back twice
+export function closeSheet() {
+  if (!open.length || closing) return;
+  closing = true;
+  history.back();
+}
 
 window.addEventListener('popstate', () => {
+  closing = false;
   const sheet = open.pop();
   if (!sheet) return;
   $(sheet.id).classList.add('hidden');

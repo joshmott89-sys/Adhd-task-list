@@ -50,22 +50,22 @@ async function sortDump(dump) {
   let result;
   try { result = await sortText(dump.text); } catch (e) { result = { tasks: [] }; }
   let added = [], mine = false;
-  commit(s => {
+  const saved = commit(s => {
     // If another window sorted these words first, its tasks stand.
     mine = s.pendingDumps.some(d => d.id === dump.id);
     if (!mine) return;
     s.pendingDumps = s.pendingDumps.filter(d => d.id !== dump.id);
     if (result.tasks.length) added = addTasks(s, result.tasks);
-    else setText(DRAFT_KEY, [getText(DRAFT_KEY), dump.text].filter(Boolean).join('\n'));
   });
   inHand.delete(dump.id);
   setSorting(-1);
-  if (!mine) return render();
   render();
+  if (!saved || !mine) return; // not saved: the words are still waiting and are tried again next time
   if (added.length) {
     if (result.reason) showNotice(WHY_PHONE_SORTED[result.reason]);
     else sayWhereTheyWent(added);
   } else {
+    addToDraft(dump.text);
     openTyping('No task found in that. Your words are still here to change or keep.', true);
   }
 }
@@ -80,6 +80,9 @@ export function finishWaiting() {
 }
 
 // --- Typing box ---
+function addToDraft(words) {
+  setText(DRAFT_KEY, [getText(DRAFT_KEY), words].filter(Boolean).join('\n'));
+}
 export function openTyping(message, offerOneTask = false) {
   $('text-dump-drawer').classList.remove('hidden');
   $('text-dump-input').value = getText(DRAFT_KEY);
@@ -204,7 +207,7 @@ async function sortOneNote(note) {
   if (!result.tasks.length) {
     if (result.words) {
       // It was heard, there was just no task in it. Hand the words over.
-      setText(DRAFT_KEY, [getText(DRAFT_KEY), result.words].filter(Boolean).join('\n'));
+      addToDraft(result.words);
       await deleteNote(note.id);
       openTyping('No task found in that voice note. Here is what it said.', true);
     } else {
@@ -218,7 +221,8 @@ async function sortOneNote(note) {
     s.sortedNotes.push(note.id);
     added = addTasks(s, result.tasks);
   });
-  if (saved) await deleteNote(note.id);
+  if (!saved) return null; // the recording stays and is tried again
+  await deleteNote(note.id);
   render();
   sayWhereTheyWent(added);
   return null;
@@ -229,6 +233,7 @@ async function keep(note) { try { await saveNote(note); } catch (e) {} }
 const MAX_RECORD_SECONDS = 300;
 const SAVE_EVERY_CHUNKS = 5; // seconds of talking that could be lost if the phone dies mid-sentence
 let rec = { active: false };
+let startingMic = false;
 
 function setListeningScreen(on, title) {
   $('mic-btn').classList.toggle('voice-cta-idle', !on);
@@ -245,12 +250,16 @@ async function startRecording() {
     openTyping('This browser cannot record. Type here, or use the mic on your keyboard.');
     return;
   }
+  if (startingMic) return; // a second tap while the microphone is still waking up
+  startingMic = true;
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
   } catch (err) {
     openTyping('The microphone is blocked. Allow it for this app, or type here instead.');
     return;
+  } finally {
+    startingMic = false;
   }
   getAudioCtx(); // wake audio inside the tap, so conversion works later
   const recorder = new MediaRecorder(stream);
@@ -325,6 +334,7 @@ function makeSpeech() {
   s.interimResults = true;
   s.lang = navigator.language || 'en-AU';
   s.onresult = event => {
+    if (!listening) return; // the browser can report once more after Done or Cancel
     heardNow = [...event.results].map(r => r[0].transcript.trim()).join(' ').trim();
     setText(LIVE_KEY, allHeard());
     $('live-transcript-text').textContent = allHeard() || 'Listening…';
@@ -333,7 +343,7 @@ function makeSpeech() {
     if (event.error === 'no-speech' || event.error === 'aborted') return;
     const words = allHeard();
     stopListening(false);
-    if (words) setText(DRAFT_KEY, [getText(DRAFT_KEY), words].filter(Boolean).join('\n'));
+    if (words) addToDraft(words);
     openTyping(words ? 'Listening stopped. Here is what was heard so far.' : 'Listening is not working right now. Type here, or use the mic on your keyboard.');
   };
   s.onend = () => {
@@ -361,7 +371,7 @@ function stopListening(keepIt) {
   setListeningScreen(false);
   const words = allHeard();
   heardBefore = heardNow = '';
-  try { speech.stop(); } catch (e) {}
+  try { if (keepIt) speech.stop(); else speech.abort(); } catch (e) {}
   if (!keepIt || !words || takeIn(words)) setText(LIVE_KEY, '');
 }
 

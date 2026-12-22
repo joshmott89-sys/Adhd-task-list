@@ -44,7 +44,8 @@ export function splitIntoTasks(text, now = Date.now()) {
 
   return clauses
     .map(c => c.trim().replace(CONNECTOR_RE, '').replace(/(?:[,\s]+(?:and then|and also|and|then|also|plus|so))+[,\s]*$/i, '').trim())
-    .filter(c => c.replace(/[^a-z0-9]/gi, '').length > 3)
+    // Short is fine ("Gym", "Bins"); only filler is left out.
+    .filter(c => /[a-z]{2}/i.test(c) && !/^(?:um+|uh+|ok|okay|so|and|then|also|plus|yes|yep|no|hi|hey|oh|well|right)$/i.test(c))
     .map(clause => {
       let title = clause.replace(INTENT_RE, '').replace(/[,\s]+$/, '').trim() || clause;
       title = title.charAt(0).toUpperCase() + title.slice(1);

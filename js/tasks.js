@@ -12,13 +12,13 @@ const putBack = (s, task, index) => {
 export function completeTask(id, onUndo) {
   let task = null, index = -1;
   const winId = newId('win');
-  commit(s => {
+  const saved = commit(s => {
     index = s.tasks.findIndex(t => t.id === id);
     if (index === -1) return;
     [task] = s.tasks.splice(index, 1);
     s.completedWins.unshift({ id: winId, title: task.title, category: task.category || 'General Focus', completed_at: Date.now() });
   });
-  if (!task) return false;
+  if (!saved || !task) return false;
   offerUndo('Done. Nice one.', () => {
     commit(s => {
       s.completedWins = s.completedWins.filter(w => w.id !== winId);
@@ -31,23 +31,23 @@ export function completeTask(id, onUndo) {
 
 export function dropTask(id) {
   let task = null, index = -1;
-  commit(s => {
+  const saved = commit(s => {
     index = s.tasks.findIndex(t => t.id === id);
     if (index !== -1) [task] = s.tasks.splice(index, 1);
   });
-  if (task) offerUndo('Dropped.', () => commit(s => putBack(s, task, index)));
+  if (saved && task) offerUndo('Dropped.', () => commit(s => putBack(s, task, index)));
 }
 
 // Changes some fields of one task and offers to change them back.
 export function changeTask(id, fields, message) {
   let before = null;
-  commit(s => {
+  const saved = commit(s => {
     const task = s.tasks.find(t => t.id === id);
     if (!task) return;
     before = { ...task };
     Object.assign(task, fields);
   });
-  if (!before) return false;
+  if (!saved || !before) return false;
   offerUndo(message, () => commit(s => {
     const at = s.tasks.findIndex(t => t.id === id);
     if (at !== -1) s.tasks[at] = before;

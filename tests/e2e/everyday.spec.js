@@ -57,6 +57,27 @@ test('the phone’s Back gesture closes screens, keeps edits, and Cancel discard
   expect(await savedTitles(page)).toEqual(['Ring the school office']);
 });
 
+test('changes are kept when leaving with Snooze, and a double tap closes one screen', async ({ page }) => {
+  await open(page, { state: listOf([task('Ring the school')]) });
+  await page.locator('#open-all-btn').click();
+  await page.getByRole('button', { name: 'Change: Ring the school' }).last().click();
+  await page.locator('#edit-title').fill('Ring the school office');
+  await page.evaluate(() => { const b = document.getElementById('edit-snooze-btn'); b.click(); b.click(); });
+  await expect(page.locator('#edit-sheet')).toBeHidden();
+  await expect(page.locator('#all-sheet')).toBeVisible();
+  const [t] = (await saved(page)).tasks;
+  expect([t.title, t.snoozed_until > Date.now()]).toEqual(['Ring the school office', true]);
+});
+
+test('opening straight to voice happens once', async ({ page }) => {
+  await open(page, { store: WITH_KEY, path: '/?action=voice' });
+  await expect(page.locator('#live-box-title')).toHaveText('Recording');
+  await page.locator('#cancel-mic-btn').click();
+  await page.reload();
+  await page.waitForTimeout(500);
+  await expect(page.locator('#live-transcript-box')).toBeHidden();
+});
+
 test('a snoozed task returns when the app is reopened', async ({ page }) => {
   await open(page, { state: listOf([task('Back soon', { snoozed_until: Date.now() + 2500 })]) });
   await expect(page.locator('#empty-state')).toBeVisible();
