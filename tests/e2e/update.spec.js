@@ -55,8 +55,7 @@ test('a later version is picked up by itself the next time the app opens', async
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   await request.get('/__next');
   await page.reload(); // opens instantly from the saved copy, and fetches the new one behind it
-  await page.waitForFunction(async () => (await (await (await caches.open('focusfive-app')).match(new URL('styles.css', location.href).href))?.text() || '').includes('--next-version'));
+  await expect.poll(() => page.evaluate(async () => (await (await (await caches.open('focusfive-app')).match(new URL('styles.css', location.href).href)).text()).includes('--next-version'))).toBe(true);
   await page.reload();
-  console.log('DEBUG', JSON.stringify(await page.evaluate(async () => { const t = await (await fetch('styles.css')).text(); const c = await (await (await caches.open('focusfive-app')).match(new URL('styles.css', location.href).href)).text(); return { ctl: Boolean(navigator.serviceWorker.controller), viaFetch: t.slice(-60), cached: c.slice(-60), rules: [...document.styleSheets].map(x => [x.href, x.cssRules.length, x.cssRules[x.cssRules.length - 1].cssText.slice(0, 80)]), time: performance.getEntriesByType('resource').filter(r => r.name.endsWith('.css')).map(r => [r.transferSize, r.workerStart, r.duration]) }; })));
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--next-version'))).toBe('1');
 });
