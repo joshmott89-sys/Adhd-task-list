@@ -46,7 +46,6 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => (await (await caches.open(CACHE)).match(key)) || fetch(request))());
 });
 
-let checking = null;
 async function checkForNewVersion() {
   const cache = await caches.open(CACHE);
   const files = await fetchAll('no-cache');
@@ -61,8 +60,18 @@ async function checkForNewVersion() {
   await Promise.all(files.map(f => cache.put(f.url, f.response)));
   for (const client of await self.clients.matchAll()) client.postMessage('new-version-saved');
 }
+// One check at a time. Being asked during a check means one more afterwards, since the app may
+// have been published in between.
+let checking = null, askedAgain = false;
+async function keepChecking() {
+  do {
+    askedAgain = false;
+    try { await checkForNewVersion(); } catch (e) {} // offline, or half-published: keep the saved copy
+  } while (askedAgain);
+  checking = null;
+}
 self.addEventListener('message', event => {
   if (event.data !== 'check-for-new-version') return;
-  checking = checking || checkForNewVersion().catch(() => {}).finally(() => { checking = null; });
+  if (checking) askedAgain = true; else checking = keepChecking();
   event.waitUntil(checking);
 });
