@@ -52,10 +52,10 @@ test('an update keeps the list, wins, settings, AI key and waiting voice notes, 
 
 test('a later version is picked up by itself the next time the app opens', async ({ page, request }) => {
   await page.goto('/');
-  await page.waitForFunction(async () => (await (await caches.open('focusfive-app')).keys()).length > 25);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
   await request.get('/__next');
   await page.reload(); // opens instantly from the saved copy, and fetches the new one behind it
-  await page.waitForFunction(async () => (await (await (await caches.open('focusfive-app')).match(new URL('styles.css', location.href).href)).text()).includes('--next-version'));
+  await page.waitForFunction(async () => (await (await (await caches.open('focusfive-app')).match(new URL('styles.css', location.href).href))?.text() || '').includes('--next-version'));
   await page.reload();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--next-version'))).toBe('1');
 });

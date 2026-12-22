@@ -96,7 +96,7 @@ test('no test tools and no jargon', async ({ page }) => {
 
 test('opens with no signal, fully styled, and keeps what is added', async ({ page, context }) => {
   await open(page, { state: listOf([task('Ring the school')]) });
-  await page.waitForFunction(async () => (await (await caches.open('focusfive-app')).keys()).length > 25);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.goto('/?from=homescreen');
   await expect(card(page, 'Ring the school')).toBeVisible();

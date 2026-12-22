@@ -1,3 +1,4 @@
+process.env.TZ = 'Australia/Perth'; // dates made by the tests match the phone
 import { defineConfig, devices } from '@playwright/test';
 
 // Pixel-sized Chromium, in the time zone the app is used in.

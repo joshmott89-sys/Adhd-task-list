@@ -109,7 +109,7 @@ function renderHeadsUp(five, now) {
     const days = daysWaiting(task, now);
     const key = `aged_${task.id}_${days}`;
     if (days >= WAITING_DAYS && !seen(key)) {
-      return show(key, `Waiting ${days} days`, `“${task.title}”. Do it, snooze it or drop it. No guilt either way.`);
+      return show(key, `Waiting ${days} days`, task.title);
     }
   }
   $('reminder-banner').classList.add('hidden');
