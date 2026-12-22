@@ -71,6 +71,7 @@ function download(file) {
   const url = URL.createObjectURL(file);
   const a = document.createElement('a');
   a.href = url; a.download = BACKUP_FILE_NAME;
+  a.addEventListener('click', e => e.stopPropagation()); // or Settings would take it as a tap outside and close
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
