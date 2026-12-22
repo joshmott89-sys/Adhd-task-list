@@ -57,4 +57,8 @@ test('a list saved by the last version loads unchanged', () => {
   assert.deepEqual(store.state.tasks, old.tasks);
   assert.deepEqual(store.state.completedWins, old.completedWins);
   assert.equal(store.state.darkMode, true);
+  // An untouched copy of the old list is kept, whatever happens next.
+  store.commit(s => { s.tasks = []; });
+  store.load();
+  assert.deepEqual(JSON.parse(localStorage.getItem(store.FIRST_KEY)), old);
 });

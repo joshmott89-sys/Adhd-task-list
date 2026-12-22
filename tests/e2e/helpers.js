@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 
 export const OLD_VERSION = '0122474ab1b462d0459cb63043e07fc966a0b561'; // live from 3 December 2026
+export const BACKUP_FIX = '4188307de53801cc2dc7ef95efd6d50c53c3d51b'; // that version plus the small backup fix
 export const KEY = 'focusfive_grandline_v1';
 export const DAY = 86400000;
 export const GEMINI = /generativelanguage\.googleapis\.com/;
