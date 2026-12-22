@@ -2916,20 +2916,28 @@ For each task:
       return new File([JSON.stringify(data)], BACKUP_FILE_NAME, { type: 'application/json' });
     }
 
-    // Returns true once the file has been handed to the phone; false if the person cancelled.
+    // Always says what happened, and returns true once the file has been handed to the phone.
+    // Chrome on Android refuses to share .json files although canShare() says yes, so only iPhone and
+    // iPad use the share sheet. Everything else downloads.
     async function saveBackup() {
-      const file = buildBackupFile();
       try {
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        const file = buildBackupFile();
+        if (isIosDevice() && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: 'FocusFive backup' });
+          showNotice('Backup sent to the place you picked. It is called FocusFive-backup.');
         } else {
           const url = URL.createObjectURL(file);
           const a = document.createElement('a');
           a.href = url; a.download = BACKUP_FILE_NAME;
+          a.addEventListener('click', e => e.stopPropagation()); // or Settings would close
           document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          showNotice(`Backup sent to ${/Android/i.test(navigator.userAgent) ? 'Downloads on your phone' : 'your Downloads folder'}. Look for FocusFive-backup.`);
         }
       } catch (err) {
+        showNotice(err && err.name === 'AbortError'
+          ? 'No backup made, because it was closed before a place was picked. Tap Save backup to try again.'
+          : 'The backup did not work, so nothing was saved. Your tasks are still here. Please try again.');
         return false;
       }
       setBackupMeta({ lastBackupAt: Date.now(), laterDay: null });
