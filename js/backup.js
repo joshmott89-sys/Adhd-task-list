@@ -1,0 +1,164 @@
+// Backup: a copy of the list saved to the phone, never online. Voice keys are left out.
+// The monthly prompt shows in the last 3 days of a month (or 35+ days after the last backup),
+// at most once a day, and only when there is something worth saving.
+import { state, commit, tidy, getText, setText, DAY_MS } from './store.js';
+import { ABOUT_KEY } from './ai.js';
+import { $, render, showModal, hideModal, sheetIsOpen } from './ui.js';
+import { isCapturing } from './capture.js';
+
+const BACKUP_META_STORAGE = 'focusfive_backup_meta';
+const BACKUP_FILE_NAME = 'FocusFive-backup.json';
+let pendingRestore = null;
+
+function getBackupMeta() {
+  try { return JSON.parse(localStorage.getItem(BACKUP_META_STORAGE) || '{}') || {}; } catch (e) { return {}; }
+}
+function setBackupMeta(patch) {
+  try { localStorage.setItem(BACKUP_META_STORAGE, JSON.stringify({ ...getBackupMeta(), ...patch })); } catch (e) {}
+}
+function dayKey(t) { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function monthKey(t) { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}`; }
+function shortDate(t) {
+  try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
+}
+
+export function askToKeepStorage() {
+  // Asks the browser not to clear this app's data when the phone is low on space. Silent.
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function hasDataWorthSaving() {
+  return (state.tasks && state.tasks.length > 0) || (state.completedWins && state.completedWins.length > 0);
+}
+
+function isBackupDue(now = Date.now()) {
+  if (!hasDataWorthSaving()) return false;
+  const meta = getBackupMeta();
+  if (meta.laterDay === dayKey(now)) return false;
+  const d = new Date(now);
+  const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  const endOfMonth = d.getDate() >= lastDay - 2;
+  const last = meta.lastBackupAt || 0;
+  if (endOfMonth && (!last || monthKey(last) !== monthKey(now))) return true;
+  return !!last && now - last > 35 * DAY_MS;
+}
+
+function refreshBackupStatus() {
+  const el = $('backup-status-line');
+  if (!el) return;
+  const last = getBackupMeta().lastBackupAt;
+  el.textContent = last ? `Last backup: ${shortDate(last)}` : 'No backup yet.';
+}
+
+function buildBackupFile() {
+  const data = { app: 'FocusFive', version: 1, saved_at: Date.now(), state, about: getText(ABOUT_KEY) };
+  return new File([JSON.stringify(data)], BACKUP_FILE_NAME, { type: 'application/json' });
+}
+
+// Returns true once the file has been handed to the phone; false if the person cancelled.
+async function saveBackup() {
+  const file = buildBackupFile();
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'FocusFive backup' });
+    } else {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url; a.download = BACKUP_FILE_NAME;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+  } catch (err) {
+    return false;
+  }
+  setBackupMeta({ lastBackupAt: Date.now(), laterDay: null });
+  refreshBackupStatus();
+  return true;
+}
+
+function anotherScreenIsOpen() {
+  return ['voice-setup-sheet', 'wins-modal', 'restore-modal'].some(id => {
+    const el = $(id); return el && !el.classList.contains('hidden');
+  }) || sheetIsOpen() || isCapturing();
+}
+
+export function maybeShowBackupPrompt() {
+  if (!isBackupDue() || anotherScreenIsOpen()) return;
+  $('backup-modal-title').textContent = 'Let’s save a backup';
+  $('backup-modal-yes').disabled = false;
+  showModal('backup-modal');
+}
+
+function readBackupFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || data.app !== 'FocusFive' || !tidy(data.state)) throw new Error('bad');
+      pendingRestore = data;
+      const n = data.state.tasks.length;
+      $('restore-modal-text').textContent =
+        `This backup is from ${shortDate(data.saved_at)} and has ${n} task${n === 1 ? '' : 's'}. It replaces what is on this phone now.`;
+      showModal('restore-modal');
+    } catch (e) {
+      const el = $('backup-status-line');
+      if (el) el.textContent = 'That file is not a FocusFive backup.';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function applyRestore() {
+  const data = pendingRestore; pendingRestore = null;
+  if (!data) return;
+  // Words and voice notes that arrived since the backup are kept.
+  const saved = commit(s => {
+    const waiting = s.pendingDumps, sorted = s.sortedNotes;
+    Object.assign(s, tidy(data.state), { pendingDumps: waiting, sortedNotes: sorted });
+  });
+  if (!saved) return;
+  if (typeof data.about === 'string') {
+    setText(ABOUT_KEY, data.about);
+    $('user-context-input').value = data.about;
+  }
+  render();
+  const el = $('backup-status-line');
+  if (el) el.textContent = 'Restored. Your tasks are back.';
+}
+
+// What the phone does with the file differs, so the words do too.
+const canShareFile = () => { try { return Boolean(navigator.canShare && navigator.canShare({ files: [buildBackupFile()] })); } catch (e) { return false; } };
+
+export function setUpBackup() {
+  const shares = canShareFile();
+  const android = /Android/i.test(navigator.userAgent);
+  $('backup-where').textContent = shares
+    ? 'Saves to your phone, not online. Each backup replaces the last one.'
+    : `Saves to ${android ? 'Downloads on your phone' : 'your Downloads folder'}, not online. To restore, pick the newest file called FocusFive-backup.`;
+  $('backup-modal-hint').textContent = shares
+    ? 'If your phone asks, pick “Save to Files”.'
+    : `It goes in ${android ? 'Downloads on your phone' : 'your Downloads folder'}. If you are asked to download it again, say yes.`;
+  refreshBackupStatus();
+  $('backup-save-btn').addEventListener('click', saveBackup);
+  $('backup-restore-btn').addEventListener('click', () => {
+    $('backup-file-input').value = '';
+    $('backup-file-input').click();
+  });
+  $('backup-file-input').addEventListener('change', e => { if (e.target.files[0]) readBackupFile(e.target.files[0]); });
+  $('backup-modal-yes').addEventListener('click', async () => {
+    const btn = $('backup-modal-yes');
+    btn.disabled = true;
+    const ok = await saveBackup();
+    btn.disabled = false;
+    if (!ok) return;
+    $('backup-modal-title').textContent = 'Saved. Have a good day!';
+    setTimeout(() => hideModal('backup-modal'), 1200);
+  });
+  $('backup-modal-later').addEventListener('click', () => { setBackupMeta({ laterDay: dayKey(Date.now()) }); hideModal('backup-modal'); });
+  $('restore-modal-yes').addEventListener('click', () => { hideModal('restore-modal'); applyRestore(); });
+  $('restore-modal-cancel').addEventListener('click', () => { pendingRestore = null; hideModal('restore-modal'); });
+}
