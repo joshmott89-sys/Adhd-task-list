@@ -1,6 +1,6 @@
 // The friend's phone: the version that is live today, then this one at the same address.
 import { test, expect } from '@playwright/test';
-import { OLD_VERSION, KEY, DAY, savedTitles, saved, useVersion, putNotes, noteIds } from './helpers.js';
+import { OLD_VERSION, BACKUP_FIX, KEY, DAY, savedTitles, saved, useVersion, putNotes, noteIds } from './helpers.js';
 
 test.afterEach(({ request }) => useVersion(request));
 
@@ -48,6 +48,26 @@ test('an update keeps the list, wins, settings, AI key and waiting voice notes, 
   await page.goto('/');
   await expect(page.locator('#top-five-list li')).toHaveCount(5);
   expect((await savedTitles(page)).length).toBe(6);
+});
+
+test('the small backup fix arrives on reopening and leaves the list exactly as it was', async ({ context, request }) => {
+  await useVersion(request, OLD_VERSION);
+  let page = await context.newPage();
+  await page.goto('/');
+  await page.waitForFunction(async () => Boolean(await navigator.serviceWorker.ready));
+  await page.locator('#open-text-drawer-btn').click();
+  await page.locator('#text-dump-input').fill('Ring the plumber. Print the worksheets');
+  await page.locator('#submit-dump-btn').click();
+  await page.waitForTimeout(300);
+  const everything = p => p.evaluate(() => JSON.stringify(localStorage));
+  const before = await everything(page);
+  await page.close();
+  await useVersion(request, BACKUP_FIX);
+  page = await context.newPage(); // closed and opened again
+  await page.goto('/');
+  expect(await page.evaluate(() => saveBackup.toString().includes('isIosDevice'))).toBe(true);
+  expect(await everything(page)).toBe(before);
+  await expect(page.locator('#top-five-list li')).toHaveCount(2);
 });
 
 test('a later version is picked up by itself the next time the app opens', async ({ page, request }) => {
