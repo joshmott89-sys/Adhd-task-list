@@ -7,6 +7,7 @@
 
 export const STORAGE_KEY = 'focusfive_grandline_v1'; // same key as every earlier version
 export const SPARE_KEY = `${STORAGE_KEY}_spare`;
+export const FIRST_KEY = `${STORAGE_KEY}_before_update`;
 export const DAMAGED_KEY = `${STORAGE_KEY}_damaged`;
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const SNOOZE_DAYS = 3;
@@ -71,6 +72,9 @@ function write(key, value) {
 export function load() {
   const { raw, saved } = read(STORAGE_KEY);
   if (saved) {
+    // The list exactly as the older version left it, copied once and never touched again. Backups could
+    // not be saved from that version on Android, so this stands in for one.
+    if (getText(SPARE_KEY) === '' && getText(FIRST_KEY) === '') write(FIRST_KEY, raw);
     state = saved;
     write(SPARE_KEY, raw);
     return 'ok';

@@ -3,8 +3,8 @@
 // at most once a day, and only when there is something worth saving.
 import { state, commit, tidy, getText, setText, DAY_MS } from './store.js';
 import { ABOUT_KEY } from './ai.js';
-import { $, render, showModal, hideModal, sheetIsOpen } from './ui.js';
-import { isCapturing } from './capture.js';
+import { $, render, showModal, hideModal, showNotice, sheetIsOpen } from './ui.js';
+import { isCapturing, isIos } from './capture.js';
 
 const BACKUP_META_STORAGE = 'focusfive_backup_meta';
 const BACKUP_FILE_NAME = 'FocusFive-backup.json';
@@ -59,20 +59,37 @@ function buildBackupFile() {
   return new File([JSON.stringify(data)], BACKUP_FILE_NAME, { type: 'application/json' });
 }
 
-// Returns true once the file has been handed to the phone; false if the person cancelled.
+// How the file reaches the phone. Chrome on Android refuses to share .json files, yet its canShare()
+// says yes, so the share sheet is only for iPhone and iPad. Everything else downloads.
+const usesShareSheet = () => {
+  try { return isIos() && Boolean(navigator.canShare?.({ files: [buildBackupFile()] })); } catch (e) { return false; }
+};
+const isAndroid = () => /Android/i.test(navigator.userAgent);
+const downloadsPlace = () => (isAndroid() ? 'Downloads on your phone' : 'your Downloads folder');
+
+function download(file) {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url; a.download = BACKUP_FILE_NAME;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// Always says what happened. The app can hand the file over but cannot see it arrive, so it says
+// "sent" and where to look, never "saved". Returns true once the file has been handed over.
 async function saveBackup() {
-  const file = buildBackupFile();
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'FocusFive backup' });
+    if (usesShareSheet()) {
+      await navigator.share({ files: [buildBackupFile()], title: 'FocusFive backup' });
+      showNotice('Backup sent to the place you picked. It is called FocusFive-backup.');
     } else {
-      const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = url; a.download = BACKUP_FILE_NAME;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      download(buildBackupFile());
+      showNotice(`Backup sent to ${downloadsPlace()}. Look for FocusFive-backup.`);
     }
   } catch (err) {
+    showNotice(err?.name === 'AbortError'
+      ? 'No backup made, because it was closed before a place was picked. Tap Save backup to try again.'
+      : 'The backup did not work, so nothing was saved. Your tasks are still here. Please try again.');
     return false;
   }
   setBackupMeta({ lastBackupAt: Date.now(), laterDay: null });
@@ -130,18 +147,14 @@ function applyRestore() {
   if (el) el.textContent = 'Restored. Your tasks are back.';
 }
 
-// What the phone does with the file differs, so the words do too.
-const canShareFile = () => { try { return Boolean(navigator.canShare && navigator.canShare({ files: [buildBackupFile()] })); } catch (e) { return false; } };
-
 export function setUpBackup() {
-  const shares = canShareFile();
-  const android = /Android/i.test(navigator.userAgent);
+  const shares = usesShareSheet();
   $('backup-where').textContent = shares
     ? 'Saves to your phone, not online. Each backup replaces the last one.'
-    : `Saves to ${android ? 'Downloads on your phone' : 'your Downloads folder'}, not online. To restore, pick the newest file called FocusFive-backup.`;
+    : `Saves to ${downloadsPlace()}, not online. To restore, pick the newest file called FocusFive-backup.`;
   $('backup-modal-hint').textContent = shares
     ? 'If your phone asks, pick “Save to Files”.'
-    : `It goes in ${android ? 'Downloads on your phone' : 'your Downloads folder'}. If you are asked to download it again, say yes.`;
+    : `It goes in ${downloadsPlace()}. If you are asked to download it again, say yes.`;
   refreshBackupStatus();
   $('backup-save-btn').addEventListener('click', saveBackup);
   $('backup-restore-btn').addEventListener('click', () => {
@@ -154,9 +167,7 @@ export function setUpBackup() {
     btn.disabled = true;
     const ok = await saveBackup();
     btn.disabled = false;
-    if (!ok) return;
-    $('backup-modal-title').textContent = 'Saved. Have a good day!';
-    setTimeout(() => hideModal('backup-modal'), 1200);
+    if (ok) hideModal('backup-modal'); // the message on screen says where it went
   });
   $('backup-modal-later').addEventListener('click', () => { setBackupMeta({ laterDay: dayKey(Date.now()) }); hideModal('backup-modal'); });
   $('restore-modal-yes').addEventListener('click', () => { hideModal('restore-modal'); applyRestore(); });
