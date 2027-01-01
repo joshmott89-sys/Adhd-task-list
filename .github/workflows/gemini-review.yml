@@ -1,0 +1,35 @@
+# Gemini reads each proposed change and leaves one plain-English comment on it.
+#
+# pull_request_target runs this file and the script as they are on main, so a change can't
+# alter its own reviewer. That is only safe while two things stay true:
+#   1. nothing from the change is ever checked out or run: it is fetched as text and read;
+#   2. changes from other people's copies of this repository are skipped (the `if` below).
+# No outside actions are used, so there are none to pin.
+name: Gemini review
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions: {}
+concurrency:
+  group: gemini-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read # read the code
+      pull-requests: write # leave the comment
+    steps:
+      - name: Fetch the reviewer from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -H 'Accept:application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/gemini-review/review.mjs?ref=$GITHUB_SHA" > "$RUNNER_TEMP/review.mjs"
+      - name: Review the change
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node "$RUNNER_TEMP/review.mjs"
