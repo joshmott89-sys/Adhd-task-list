@@ -25,7 +25,10 @@ jobs:
       - name: Fetch the reviewer from main
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -H 'Accept:application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/gemini-review/review.mjs?ref=$GITHUB_SHA" > "$RUNNER_TEMP/review.mjs"
+        # curl, not gh: gh rewrites some characters in the text it prints, which would change the script.
+        run: >-
+          curl -fsSL --retry 3 -H 'Accept: application/vnd.github.raw+json' -H "Authorization: Bearer $GH_TOKEN"
+          -o "$RUNNER_TEMP/review.mjs" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/.github/gemini-review/review.mjs?ref=$GITHUB_SHA"
       - name: Review the change
         env:
           GITHUB_TOKEN: ${{ github.token }}

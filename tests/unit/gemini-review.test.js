@@ -116,6 +116,6 @@ test('the workflow keeps its safety rules', () => {
   const code = yml.replace(/(^|\s)#.*$/gm, '');
   assert.match(code, /head\.repo\.full_name == github\.repository/); // other people's copies never reach the key
   assert.doesNotMatch(code, /uses:|contents: write|git (fetch|clone|checkout)|npm |head\.ref/);
-  for (const run of code.match(/run:.*/g)) assert.doesNotMatch(run, /\$\{\{/); // nothing from the change is pasted into a command
+  for (const [, run] of code.matchAll(/run:([\s\S]*?)(?=\n\s*- name|$)/g)) assert.doesNotMatch(run, /\$\{\{/); // nothing from the change is pasted into a command
   assert.equal(code.match(/secrets\./g).length, 1);
 });
